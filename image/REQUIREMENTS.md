@@ -269,109 +269,101 @@ CREATE TABLE images (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     
     -- 文件信息
-    filename TEXT NOT NULL,           -- R2 存储路径
-    url TEXT NOT NULL,                -- 访问 URL
-    thumbnail_url TEXT,               -- 缩略图 URL
-    mime_type TEXT DEFAULT 'image/jpeg',
-    size INTEGER,                     -- 文件大小 (bytes)
-    width INTEGER,                    -- 图片宽度
-    height INTEGER,                   -- 图片高度
+    filename TEXT NOT NULL,
+    mime_type TEXT DEFAULT 'image/png',
+    
+    -- 多版本 URL
+    url_original TEXT,                -- 原图 (用户下载)
+    url_print TEXT,                   -- 生产图 (PNG, 300DPI, sRGB, Alpha)
+    url_thumb TEXT,                   -- 缩略图 (100px)
+    url_small TEXT,                   -- 小图 (400px)
+    url_medium TEXT,                  -- 中图 (800px)
+    
+    -- 图片规格
+    width INTEGER,
+    height INTEGER,
+    dpi INTEGER DEFAULT 300,
+    color_space TEXT DEFAULT 'sRGB',
+    has_alpha INTEGER DEFAULT 1,
+    file_size INTEGER,
     
     -- 图片信息
-    title TEXT,                       -- 作品标题
-    description TEXT,                 -- 作品描述
-    artist TEXT,                      -- 创作者 ID (关联 creator-hub)
+    title TEXT,
+    description TEXT,
+    artist TEXT,
     
     -- SPU 信息
-    spu_code TEXT UNIQUE,             -- SPU 编码 (唯一标识)
-    image_type TEXT,                  -- 图片类型 (MND/GEO/NAT/ABS/ART)
+    spu_code TEXT UNIQUE,
     
-    -- AI 增强
-    ai_tags TEXT,                     -- AI 生成的标签
-    ai_description TEXT,              -- AI 生成描述
+    -- AI 生成内容
+    ai_description_zh TEXT,           -- AI 中文描述
+    ai_description_en TEXT,           -- AI 英文描述
+    ai_seo_keywords TEXT,             -- AI SEO 关键词 (JSON 数组)
+    ai_title_suggestion TEXT,         -- AI 标题建议
     
     -- 向量索引状态
-    vector_indexed INTEGER DEFAULT 0, -- 是否已索引
+    vector_indexed INTEGER DEFAULT 0,
+    vector_id TEXT,                   -- Vectorize vector ID
+    
+    -- AI 处理状态
+    ai_status TEXT DEFAULT 'pending', -- pending, processing, completed, failed
+    ai_processed_at DATETIME,
     
     -- 状态
-    published INTEGER DEFAULT 1,      -- 是否发布
+    published INTEGER DEFAULT 1,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
--- 索引
 CREATE INDEX idx_images_artist ON images(artist);
 CREATE INDEX idx_images_spu ON images(spu_code);
-CREATE INDEX idx_images_type ON images(image_type);
+CREATE INDEX idx_images_ai_status ON images(ai_status);
 CREATE INDEX idx_images_vectorized ON images(vector_indexed);
 ```
 
-#### image_vectors 表（向量索引记录）
+#### tag_taxonomy 表（标签分类体系）
 
 ```sql
-CREATE TABLE image_vectors (
-    image_id INTEGER PRIMARY KEY,
-    vector_id TEXT NOT NULL,          -- Vectorize vector ID
-    dimensions INTEGER DEFAULT 512,
-    model TEXT DEFAULT 'clip-vit-base-patch32',
-    indexed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (image_id) REFERENCES images(id)
-);
-```
-
-#### search_history 表（搜索历史）
-
-```sql
-CREATE TABLE search_history (
+CREATE TABLE tag_taxonomy (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id TEXT,
-    query_type TEXT,                  -- 'image', 'crop', 'text'
-    query_image_id INTEGER,           -- 如果是图片搜索
-    query_text TEXT,                  -- 如果是文本搜索
-    crop_coordinates TEXT,            -- 如果是局部搜索: JSON {x,y,w,h}
-    results_count INTEGER,
-    took_ms INTEGER,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    parent_id INTEGER,                    -- 父级分类 ID
+    level INTEGER NOT NULL,               -- 层级 (1-10)
+    code TEXT UNIQUE NOT NULL,            -- 标签代码 (英文，唯一)
+    name_en TEXT NOT NULL,                -- 英文名称
+    name_zh TEXT,                         -- 中文名称
+    type TEXT DEFAULT 'category',         -- 类型: category, style, color, mood
+    clip_prompts TEXT,                    -- CLIP 提示词 JSON 数组
+    usage_count INTEGER DEFAULT 0,        -- 使用次数
+    status INTEGER DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (parent_id) REFERENCES tag_taxonomy(id)
 );
 
--- 索引
-CREATE INDEX idx_search_history_user ON search_history(user_id);
-CREATE INDEX idx_search_history_created ON search_history(created_at DESC);
+CREATE INDEX idx_taxonomy_parent ON tag_taxonomy(parent_id);
+CREATE INDEX idx_taxonomy_level ON tag_taxonomy(level);
+CREATE INDEX idx_taxonomy_type ON tag_taxonomy(type);
+CREATE INDEX idx_taxonomy_code ON tag_taxonomy(code);
 ```
 
-#### artists 表（创作者信息）
+#### image_tags 表（图片标签关联）
 
 ```sql
-CREATE TABLE artists (
-    id TEXT PRIMARY KEY,              -- 创作者 ID (与 creator-hub 用户 ID 关联)
-    name TEXT NOT NULL,               -- 创作者姓名/昵称
-    email TEXT,                       -- 邮箱
-    avatar_url TEXT,                  -- 头像 URL
-    bio TEXT,                         -- 个人简介
-    status TEXT DEFAULT 'active',     -- 状态: active, pending, suspended
-    verified INTEGER DEFAULT 0,       -- 是否认证创作者
-    total_artworks INTEGER DEFAULT 0, -- 作品总数
-    total_sales INTEGER DEFAULT 0,    -- 销售总数
-    total_revenue REAL DEFAULT 0,     -- 总收入
-    commission_rate REAL DEFAULT 0.7, -- 分成比例 (默认 70%)
-    joined_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-);
-```
-
-#### ai_tag_predictions 表（AI 标签预测）
-
-```sql
-CREATE TABLE ai_tag_predictions (
+CREATE TABLE image_tags (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     image_id INTEGER NOT NULL,
-    predicted_type TEXT NOT NULL,      -- 'MND', 'GEO', 'NAT', 'ABS', 'ART'
-    clip_scores TEXT,                  -- JSON: {"MND": 0.85, "GEO": 0.12, ...}
-    confidence REAL,                   -- 最高分数
-    model_version TEXT DEFAULT 'clip-v1',
+    tag_id INTEGER NOT NULL,
+    score REAL,                           -- AI 预测置信度 (0-1)
+    source TEXT DEFAULT 'ai',             -- 来源: ai, manual, user
+    is_primary INTEGER DEFAULT 0,         -- 是否主分类
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (image_id) REFERENCES images(id)
+    FOREIGN KEY (image_id) REFERENCES images(id),
+    FOREIGN KEY (tag_id) REFERENCES tag_taxonomy(id)
 );
+
+CREATE INDEX idx_image_tags_image ON image_tags(image_id);
+CREATE INDEX idx_image_tags_tag ON image_tags(tag_id);
+CREATE INDEX idx_image_tags_score ON image_tags(score DESC);
+CREATE UNIQUE INDEX idx_image_tags_unique ON image_tags(image_id, tag_id);
 ```
 
 #### tag_feedback 表（用户反馈）
@@ -380,12 +372,34 @@ CREATE TABLE ai_tag_predictions (
 CREATE TABLE tag_feedback (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     image_id INTEGER NOT NULL,
-    ai_predicted_type TEXT,            -- AI 预测的类型
-    user_action TEXT NOT NULL,         -- 'confirm', 'reject', 'correct'
-    correct_type TEXT,                 -- 用户修正的类型
+    tag_id INTEGER NOT NULL,
+    action TEXT NOT NULL,                 -- 'confirm', 'reject', 'add', 'remove'
     user_id TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (image_id) REFERENCES images(id)
+    FOREIGN KEY (image_id) REFERENCES images(id),
+    FOREIGN KEY (tag_id) REFERENCES tag_taxonomy(id)
+);
+
+CREATE INDEX idx_tag_feedback_image ON tag_feedback(image_id);
+```
+
+#### artists 表（创作者信息）
+
+```sql
+CREATE TABLE artists (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    email TEXT,
+    avatar_url TEXT,
+    bio TEXT,
+    status TEXT DEFAULT 'active',
+    verified INTEGER DEFAULT 0,
+    total_artworks INTEGER DEFAULT 0,
+    total_sales INTEGER DEFAULT 0,
+    total_revenue REAL DEFAULT 0,
+    commission_rate REAL DEFAULT 0.7,
+    joined_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 ```
 
