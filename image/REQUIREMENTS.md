@@ -48,15 +48,20 @@ Manidala 图片系统是一个面向艺术创作者的图片管理、搜索和�
 
 ### 2.1 图片上传模块
 
-**功能描述**: 支持创作者上传图片作品，自动处理元数据
+**功能描述**: 支持创作者上传图片作品，自动处理并生成多版本
 
 **核心能力**:
-- [ ] 多格式支持: JPG, PNG, WebP, 最大 10MB
-- [ ] 自动生成缩略图（100px）、中图（400px）、大图（800px）
-- [ ] SPU 编码自动生成（格式: `MND-{类型}-{年月}-{序号}`）
+- [ ] 多格式支持: JPG, PNG, WebP, 最大 50MB
+- [ ] 自动生成多版本:
+  - `original` - 原图保存 (用户下载)
+  - `print` - 生产图 (PNG, 300DPI, sRGB, 带Alpha)
+  - `thumb` - 缩略图 (100px, WebP)
+  - `small` - 小图 (400px, WebP)
+  - `medium` - 中图 (800px, WebP)
+- [ ] SPU 编码自动生成（格式: `MND-{年月}-{序号}`）
 - [ ] 创作者关联（artist_id）
-- [ ] 自动提取图片尺寸和文件大小
-- [ ] 支持批量上传
+- [ ] 自动提取图片元数据 (尺寸/DPI/色彩空间)
+- [ ] **上传后自动触发 AI 处理流水线**
 
 **API 端点**:
 ```
@@ -70,43 +75,78 @@ Content-Type: multipart/form-data
 - description: 作品描述 (选填)
 ```
 
-### 2.2 SPU 编码系统
+### 2.2 AI 自动标签模块 🏷️
 
-**编码规则**: `MND-{类型}-{年月}-{序号}`
+**功能描述**: 基于 CLIP 模型的多维度自动标签系统 (参考 Pinterest Pin2Interest)
 
-| 类型代码 | 含义 | 说明 |
-|----------|------|------|
-| MND | 曼陀罗 | 传统曼陀罗图案 |
-| GEO | 几何 | 几何图形艺术 |
-| NAT | 自然 | 自然/花卉元素 |
-| ABS | 抽象 | 抽象艺术 |
-| ART | 艺术 | 其他数字艺术（默认） |
+**标签维度**:
 
-**示例**: `MND-ART-2601-0078`
+| 维度 | 说明 | 示例 |
+|------|------|------|
+| **Taxonomy** | 层级分类 (10级深度) | mandala → floral_mandala |
+| **Style** | 风格标签 | watercolor, line-art, flat, hand-drawn |
+| **Color** | 颜色标签 | colorful, pastel, black-white, neon |
+| **Mood** | 情绪/氛围 | peaceful, energetic, dreamy, elegant |
 
-### 2.3 AI 自动分类模块
-
-**功能描述**: 使用 CLIP 模型自动识别图片类型
-
-**分类类型**:
-- MND (曼陀罗)
-- GEO (几何)
-- NAT (自然)
-- ABS (抽象)
-- ART (艺术)
+**顶级分类 (24个)**:
+- Art & Illustration, Mandala, Geometric, Nature, Animals, Abstract
+- Patterns, Typography, Spiritual, Vintage, Minimalist, Boho
+- Tribal, Psychedelic, Watercolor, Line Art, Cartoon, Pop Art
+- Celestial, Seasonal, Quotes, Cultural, Fantasy, Modern
 
 **实现方式**:
-1. 使用 Cloudflare AI `@cf/openai/clip-vit-base-patch32` 模型
-2. 对比图片与预设提示词的相似度
-3. 自动判断类型并更新数据库
-4. 记录 AI 预测置信度
+1. CLIP 特征提取 (`@cf/openai/clip-vit-base-patch32`)
+2. 与预设分类提示词计算相似度
+3. 多标签输出 (每个维度 top-k)
+4. 置信度评分 (0-1)
 
-**反馈闭环**:
-- 用户可通过管理后台修正分类
-- 系统记录用户反馈用于优化
-- 统计各类型准确率
+**输出示例**:
+```json
+{
+  "taxonomy": [
+    { "level": 1, "label": "mandala", "label_zh": "曼陀罗", "score": 0.92 },
+    { "level": 2, "label": "floral_mandala", "label_zh": "花卉曼陀罗", "score": 0.85 }
+  ],
+  "style": [{ "label": "line-art", "score": 0.88 }],
+  "color": [{ "label": "black-white", "score": 0.95 }],
+  "mood": [{ "label": "peaceful", "score": 0.82 }]
+}
+```
 
-### 2.4 向量搜索模块
+### 2.3 AI 自动描述模块 📝
+
+**功能描述**: 使用视觉语言模型为图片自动生成描述文本
+
+**生成内容**:
+- [ ] 中文描述 (50-100字)
+- [ ] 英文描述 (50-100 words)
+- [ ] SEO 关键词 (5-10个)
+- [ ] 商品标题建议
+
+**实现方式**:
+1. 使用 Cloudflare AI 视觉模型 (`@cf/llava-hf/llava-1.5-7b-hf` 或类似)
+2. 结合已识别的标签生成更准确的描述
+3. 针对 POD 产品场景优化提示词
+
+**提示词模板**:
+```
+You are an art description expert for a Print-on-Demand platform.
+Describe this artwork in a way that appeals to buyers.
+Include: visual elements, style, mood, suitable products.
+Tags detected: {tags}
+```
+
+**输出示例**:
+```json
+{
+  "description_zh": "一幅精美的花卉曼陀罗线条艺术作品，以黑白配色呈现优雅的对称图案。细腻的花瓣和几何元素交织，营造出宁静祥和的氛围，非常适合用于T恤、帆布包等产品印刷。",
+  "description_en": "An elegant floral mandala line art featuring intricate symmetrical patterns in black and white. Delicate petals intertwine with geometric elements, creating a peaceful and harmonious atmosphere. Perfect for t-shirts, tote bags, and home decor prints.",
+  "seo_keywords": ["mandala", "floral", "line art", "black white", "meditation", "zen"],
+  "title_suggestion": "Peaceful Floral Mandala | 宁静花卉曼陀罗"
+}
+```
+
+### 2.4 向量搜索模块 🔍
 
 **功能描述**: 基于 CLIP 特征的向量相似度搜索
 
@@ -114,36 +154,43 @@ Content-Type: multipart/form-data
 
 | 搜索类型 | 描述 | 技术实现 |
 |----------|------|----------|
-| 以图搜图 | 上传完整图片找相似 | CLIP 编码 → Vectorize 检索 |
-| 文本搜图 | 输入关键词找匹配图片 | CLIP 文本编码 → Vectorize 检索 |
-| 局部搜索 | 框选图片区域搜索相似 | Canvas 裁剪 → CLIP → Vectorize |
-| 相似推荐 | 基于已有图片推荐相似作品 | 向量检索 |
+| 以图搜图 | 上传图片找相似 | CLIP 图片编码 → Vectorize |
+| 文本搜图 | 输入关键词找图片 | CLIP 文本编码 → Vectorize |
+| 标签搜索 | 按标签筛选 | 数据库查询 + 向量排序 |
+| 局部搜索 | 框选区域搜索 | Canvas 裁剪 → CLIP → Vectorize |
+| 相似推荐 | 基于图片推荐 | 向量最近邻检索 |
 
 **向量配置**:
 - 维度: 512 维
-- 相似度算法: 余弦相似度（cosine）
+- 相似度算法: 余弦相似度 (cosine)
 - 模型: `clip-vit-base-patch32`
+- 索引: Cloudflare Vectorize `image-embeddings`
 
-### 2.5 图片处理模块
+**混合搜索**:
+支持标签筛选 + 向量排序的混合搜索：
+```
+GET /api/search?tags=mandala,floral&style=watercolor&q=healing&top_k=20
+```
 
-**功能描述**: 提供 AI 图片处理能力
+### 2.5 图片处理模块 🖼️
+
+**功能描述**: 图片格式转换与 AI 处理
 
 **处理功能**:
 - [x] 抠图/去背景（阿里云 API）
-- [ ] 图片增强/优化
-- [ ] 尺寸调整
-- [ ] 格式转换
+- [ ] Print 版本生成 (PNG, 300DPI, sRGB, Alpha)
+- [ ] 多尺寸缩略图生成
+- [ ] 格式转换 (WebP 优化)
 
-**API 端点**:
-```
-POST /api/process/remove-bg
-Content-Type: multipart/form-data
+### 2.6 SPU 编码系统
 
-参数:
-- image: 图片文件 (必填)
-```
+**编码规则**: `MND-{年月}-{序号}` (简化版)
 
-### 2.6 创作者管理模块
+**示例**: `MND-2601-0078`
+
+**说明**: 类型信息由 AI 标签系统提供，SPU 仅作唯一标识。
+
+### 2.7 创作者管理模块
 
 **功能描述**: 管理艺术家/创作者信息
 
@@ -368,21 +415,67 @@ Content-Type: multipart/form-data
   "success": true,
   "data": {
     "id": 78,
-    "url": "https://images.manidala.com/1736582400000-abc123-artwork.jpg",
-    "thumbnail_url": "https://images.manidala.com/1736582400000-abc123-artwork.jpg?w=100&h=100&fit=cover",
-    "filename": "1736582400000-abc123-artwork.jpg",
-    "title": "Sacred Mandala",
-    "description": "Healing artwork for meditation",
-    "artist": "artist_12345",
-    "spu_code": "MND-ART-2601-0078",
-    "tags": ["mandala", "healing", "art"],
-    "image_type": "ART"
+    "spu_code": "MND-2601-0078",
+    "urls": {
+      "original": "https://images.manidala.com/originals/...",
+      "print": "https://images.manidala.com/print/...",
+      "thumb": "https://images.manidala.com/thumb/...",
+      "small": "https://images.manidala.com/small/...",
+      "medium": "https://images.manidala.com/medium/..."
+    },
+    "specs": {
+      "width": 3000,
+      "height": 3000,
+      "dpi": 300,
+      "format": "png",
+      "color_space": "sRGB",
+      "has_alpha": true
+    },
+    "ai_processing": {
+      "status": "queued",
+      "tasks": ["tags", "description", "vector"]
+    }
   },
-  "message": "图片上传成功！SPU: MND-ART-2601-0078"
+  "message": "图片上传成功，AI 处理已排队"
 }
 ```
 
-### 5.2 图片列表 API
+### 5.2 获取图片详情 (含 AI 结果)
+
+**端点**: `GET https://images.manidala.com/api/images/{id}`
+
+**响应示例**:
+```json
+{
+  "success": true,
+  "data": {
+    "id": 78,
+    "spu_code": "MND-2601-0078",
+    "urls": { ... },
+    "specs": { ... },
+    "tags": {
+      "taxonomy": [
+        { "level": 1, "label": "mandala", "label_zh": "曼陀罗", "score": 0.92 },
+        { "level": 2, "label": "floral_mandala", "label_zh": "花卉曼陀罗", "score": 0.85 }
+      ],
+      "style": [{ "label": "line-art", "label_zh": "线条艺术", "score": 0.88 }],
+      "color": [{ "label": "black-white", "label_zh": "黑白", "score": 0.95 }],
+      "mood": [{ "label": "peaceful", "label_zh": "平静", "score": 0.82 }]
+    },
+    "ai_description": {
+      "zh": "一幅精美的花卉曼陀罗线条艺术作品...",
+      "en": "An elegant floral mandala line art...",
+      "seo_keywords": ["mandala", "floral", "line art"],
+      "title_suggestion": "Peaceful Floral Mandala"
+    },
+    "vector_indexed": true,
+    "artist": "artist_12345",
+    "created_at": "2026-01-11T10:30:00Z"
+  }
+}
+```
+
+### 5.3 图片列表 API
 
 **端点**: `GET https://images.manidala.com/api/images`
 
@@ -393,12 +486,14 @@ Content-Type: multipart/form-data
 | limit   | Integer | 返回数量 (默认 50)      |
 | offset  | Integer | 偏移量 (默认 0)         |
 | artist  | String  | 按创作者筛选            |
-| type    | String  | 按图片类型筛选          |
+| tags    | String  | 按标签筛选 (逗号分隔)   |
+| style   | String  | 按风格筛选              |
+| color   | String  | 按颜色筛选              |
 ```
 
-### 5.3 以图搜图 API
+### 5.4 以图搜图 API
 
-**端点**: `POST https://manidala-image-search.soodooi2018.workers.dev/api/search/image`
+**端点**: `POST https://images.manidala.com/api/search/image`
 
 **请求参数**:
 ```
@@ -409,6 +504,7 @@ Content-Type: multipart/form-data
 | image  | File   | ✅   | 图片文件                |
 | top_k  | Integer| ❌   | 返回数量 (默认 20)      |
 | threshold | Float | ❌ | 相似度阈值 (默认 0.5)   |
+| tags   | String | ❌   | 标签筛选 (可选)         |
 ```
 
 **响应示例**:
@@ -421,10 +517,10 @@ Content-Type: multipart/form-data
       "image_id": 123,
       "similarity": 0.92,
       "url": "https://images.manidala.com/...",
-      "thumbnail_url": "https://images.manidala.com/...?w=100",
+      "thumbnail_url": "https://images.manidala.com/thumb/...",
       "title": "蓝色曼陀罗",
-      "artist": "user_456",
-      "tags": ["mandala", "healing", "blue"]
+      "tags": ["mandala", "floral", "blue"],
+      "artist": "user_456"
     }
   ],
   "total": 15,
@@ -432,49 +528,57 @@ Content-Type: multipart/form-data
 }
 ```
 
-### 5.4 文本搜图 API
+### 5.5 文本搜图 API
 
-**端点**: `POST https://manidala-image-search.soodooi2018.workers.dev/api/search/text`
+**端点**: `POST https://images.manidala.com/api/search/text`
 
 **请求参数**:
 ```json
-Content-Type: application/json
-
 {
   "query": "治愈系蓝色曼陀罗",
   "top_k": 20,
-  "language": "zh"
+  "tags": ["mandala"],
+  "style": ["watercolor"]
 }
 ```
 
-### 5.5 局部截图搜索 API
+### 5.6 混合搜索 API
 
-**端点**: `POST https://manidala-image-search.soodooi2018.workers.dev/api/search/crop`
+**端点**: `GET https://images.manidala.com/api/search`
 
-**请求参数**:
+**查询参数**:
 ```
-Content-Type: multipart/form-data
-
-| 字段   | 类型   | 必填 | 说明                    |
-|--------|--------|------|-------------------------|
-| image  | File   | ✅   | 完整图片文件            |
-| crop   | String | ✅   | 裁剪区域 JSON           |
-| top_k  | Integer| ❌   | 返回数量                |
-```
-
-**crop 格式**:
-```json
-{
-  "x": 100,
-  "y": 50,
-  "width": 200,
-  "height": 200
-}
+| 参数    | 类型    | 说明                    |
+|---------|---------|-------------------------|
+| q       | String  | 文本查询 (向量搜索)     |
+| tags    | String  | 标签筛选 (逗号分隔)     |
+| style   | String  | 风格筛选                |
+| color   | String  | 颜色筛选                |
+| mood    | String  | 情绪筛选                |
+| top_k   | Integer | 返回数量                |
 ```
 
-### 5.6 抠图 API
+**示例**:
+```
+GET /api/search?q=healing&tags=mandala,floral&style=watercolor&top_k=20
+```
 
-**端点**: `POST https://image-processor.manidala.workers.dev/api/process/remove-bg`
+### 5.7 获取标签分类树
+
+**端点**: `GET https://images.manidala.com/api/taxonomy`
+
+**查询参数**:
+```
+| 参数    | 类型    | 说明                    |
+|---------|---------|-------------------------|
+| type    | String  | 类型: category/style/color/mood |
+| level   | Integer | 层级深度 (默认 2)       |
+| parent  | String  | 父级标签代码            |
+```
+
+### 5.8 抠图 API
+
+**端点**: `POST https://images.manidala.com/api/process/remove-bg`
 
 **请求参数**:
 ```
@@ -490,23 +594,19 @@ Content-Type: multipart/form-data
 {
   "success": true,
   "url": "https://images.manidala.com/processed/nobg-xxx.png",
-  "filename": "processed/nobg-xxx.png",
-  "message": "Background removed successfully",
-  "provider": "aliyun",
-  "originalSize": 1024000,
-  "resultSize": 512000
+  "message": "Background removed successfully"
 }
 ```
 
-### 5.7 CLIP 自动分类 API
+### 5.9 标签反馈 API
 
-**端点**: `POST https://images.manidala.com/api/admin/init-spu`
+**端点**: `POST https://images.manidala.com/api/images/{id}/tags/feedback`
 
 **请求参数**:
 ```json
 {
-  "limit": 10,
-  "useAI": true
+  "tag_id": 21,
+  "action": "confirm"  // confirm, reject, add, remove
 }
 ```
 
@@ -516,62 +616,77 @@ Content-Type: multipart/form-data
 
 ### 6.1 基础设施层
 
-#### Phase 1: 数据库与存储
+#### Phase 1: 数据库与存储 (Day 1-2)
 
-- [ ] 验证并更新 images 表结构
+- [ ] 验证并更新 images 表结构 (新增字段)
+- [ ] 创建 tag_taxonomy 表 (标签分类体系)
+- [ ] 创建 image_tags 表 (图片标签关联)
+- [ ] 创建 tag_feedback 表 (用户反馈)
+- [ ] 初始化标签分类数据 (24个顶级 + 子分类)
 - [ ] 创建 image_vectors 表
-- [ ] 创建 search_history 表
 - [ ] 创建 artists 表
-- [ ] 创建 ai_tag_predictions 表
-- [ ] 创建 tag_feedback 表
-- [ ] 初始化 tag_confidence 配置表
 
 ### 6.2 核心功能层
 
-#### Phase 2: 图片上传与处理
+#### Phase 2: 图片上传与处理 (Day 3-6)
 
-- [ ] 图片上传 Worker (manidala-images)
+- [ ] 图片上传 Worker
   - [ ] 文件上传到 R2
-  - [ ] 自动生成缩略图
+  - [ ] 入口校验 (格式/尺寸/大小)
+  - [ ] 元数据提取 (尺寸/DPI/色彩空间)
+  - [ ] Print 版本生成 (PNG, 300DPI, sRGB, Alpha)
+  - [ ] 多尺寸缩略图生成 (thumb/small/medium)
   - [ ] SPU 编码生成
-  - [ ] 创作者关联
   - [ ] 数据库写入
-- [ ] 图片处理 Worker (image-processor)
-  - [ ] 抠图功能（阿里云 API）
-  - [ ] 图片格式转换
-  - [ ] 图片尺寸调整
+- [ ] 抠图功能（阿里云 API）
 
-#### Phase 3: AI 分类系统
+#### Phase 3: AI 标签系统 (Day 7-12)
 
 - [ ] CLIP 模型集成
-- [ ] 自动图片类型识别（MND/GEO/NAT/ABS/ART）
-- [ ] AI 预测置信度计算
-- [ ] 用户反馈收集
-- [ ] 分类准确率统计
+- [ ] 标签提示词设计与调优
+  - [ ] Taxonomy 分类提示词
+  - [ ] Style 风格提示词
+  - [ ] Color 颜色提示词
+  - [ ] Mood 情绪提示词
+- [ ] 多标签预测算法
+- [ ] 置信度计算
+- [ ] 标签写入数据库
+- [ ] 用户反馈收集接口
 
-#### Phase 4: 向量搜索系统
+#### Phase 4: AI 描述生成 (Day 13-15)
+
+- [ ] 视觉语言模型集成 (LLaVA 或类似)
+- [ ] 提示词模板设计
+- [ ] 中英文描述生成
+- [ ] SEO 关键词提取
+- [ ] 标题建议生成
+- [ ] 描述写入数据库
+
+#### Phase 5: 向量搜索系统 (Day 16-22)
 
 - [ ] Vectorize 索引配置
-- [ ] 图片向量提取
-- [ ] 文本向量提取
+- [ ] 图片向量提取与入库
 - [ ] 以图搜图 API
 - [ ] 文本搜图 API
+- [ ] 混合搜索 API (标签 + 向量)
 - [ ] 局部截图搜索 API
 - [ ] 批量索引功能
+- [ ] 相似推荐功能
 
 ### 6.3 应用层
 
-#### Phase 5: 前端集成
+#### Phase 6: 前端集成 (Day 23-30)
 
 - [ ] 创作者上传界面
-- [ ] 作品管理列表
+- [ ] 作品管理列表 (含标签展示)
 - [ ] 搜索 UI 组件
-  - [ ] 以图搜图上传
   - [ ] 文本搜索输入
+  - [ ] 标签筛选器
+  - [ ] 以图搜图上传
   - [ ] 局部搜索 Canvas
 - [ ] 搜索结果展示
-- [ ] 作品详情页面
-- [ ] 分类管理后台
+- [ ] 作品详情页面 (含 AI 描述)
+- [ ] 标签管理后台
 
 ---
 
@@ -581,39 +696,46 @@ Content-Type: multipart/form-data
 
 | 优先级 | 功能 | 原因 |
 |--------|------|------|
-| P0 | 图片上传与 SPU 生成 | 核心业务 |
-| P0 | 图片列表与查询 | 基础功能 |
-| P1 | AI 自动分类 | 提升管理效率 |
-| P1 | 向量搜索基础功能 | 核心差异化功能 |
-| P2 | 局部截图搜索 | 提升用户体验 |
+| P0 | 图片上传与多版本生成 | 核心业务基础 |
+| P0 | AI 自动标签 | 核心差异化功能 |
+| P0 | 向量搜索 (以图搜图/文本搜图) | 核心用户体验 |
+| P1 | AI 自动描述 | 提升内容质量 |
+| P1 | 混合搜索 (标签+向量) | 提升搜索精度 |
+| P2 | 局部截图搜索 | 高级功能 |
 | P2 | 抠图功能 | 增值服务 |
-| P3 | 搜索历史统计 | 数据分析 |
 | P3 | 用户反馈系统 | 持续优化 |
 
 ### 7.2 里程碑计划
 
-#### M1: 基础能力完成 (Week 1-2)
+#### M1: 基础上传能力 (Week 1)
 
 - [ ] 图片上传功能上线
+- [ ] 多版本自动生成 (original/print/thumb/small/medium)
 - [ ] SPU 编码系统运行
 - [ ] 图片列表 API 可用
-- [ ] 基础 CRUD 完成
 
-#### M2: AI 能力上线 (Week 3-4)
+#### M2: AI 标签能力 (Week 2-3)
 
-- [ ] CLIP 自动分类上线
-- [ ] 图片类型识别准确率达到 85%
-- [ ] 反馈系统上线
-- [ ] 分类统计报表
+- [ ] CLIP 多标签预测上线
+- [ ] 4 维度标签: Taxonomy/Style/Color/Mood
+- [ ] 标签准确率达到 85%
+- [ ] 标签筛选搜索可用
 
-#### M3: 搜索能力上线 (Week 5-6)
+#### M3: AI 描述能力 (Week 3)
+
+- [ ] 中英文描述自动生成
+- [ ] SEO 关键词提取
+- [ ] 标题建议生成
+
+#### M4: 向量搜索能力 (Week 4-5)
 
 - [ ] Vectorize 索引构建完成
 - [ ] 以图搜图 API 上线
 - [ ] 文本搜图 API 上线
+- [ ] 混合搜索 API 上线
 - [ ] 搜索响应时间 < 500ms
 
-#### M4: 完整功能发布 (Week 7-8)
+#### M5: 完整功能发布 (Week 6)
 
 - [ ] 局部截图搜索上线
 - [ ] 抠图功能优化
