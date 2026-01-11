@@ -1,0 +1,13 @@
+# ManiDala AI编码万能指令模板（粘贴给Copilot/Codeium，生成代码无报错）
+## 模板1：业务接口生成
+基于Cloudflare Workers+JS，适配compatibility_date=2024-07-04，导入../../shared所有模块，初始化Logger/DB/R2，实现接口：【填写你的接口需求】，用wrapResponse返回，加异常捕获和日志。
+
+## 模板2：图片处理专属
+基于Cloudflare Workers+JS，导入共享模块，初始化R2/AI，实现图片上传/去背景/打标接口，调用@cf/meta/clip模型，处理后保存R2，返回图片URL。
+
+# 开发/调试/部署 常用命令（复制即用）
+1. 本地启动开发(热重载)：npx wrangler dev
+2. 本地启动指定端口：npx wrangler dev --port 9000
+3. 单个Worker部署云端：npx wrangler deploy --name 对应worker名
+4. 查看云端日志：npx wrangler tail 对应worker名
+5. 一键部署所有Worker：双击根目录 deploy-all.bat

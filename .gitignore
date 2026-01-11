@@ -1,0 +1,19 @@
+# 忽略敏感文件&无用目录
+.env
+.dev.vars
+node_modules/
+dist/
+.DS_Store
+*.log
+
+# Cloudflare Workers
+.wrangler/
+*_local/
+
+# IDE
+.vscode/settings.json
+.idea/
+
+# 临时文件
+*.tmp
+*.swp
