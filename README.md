@@ -1,68 +1,40 @@
-# ManiDala 项目
+# ManiDala
 
-## 项目结构
+> POD 设计平台 - 2026-01-11
 
-```
-manidala-v1/
-├── admin/           # 后台管理前端（Vue/React）
-├── creator-hub/     # 创作者中心前端（Vue/React）
-├── image/           # 图片处理前端（Vue/React）
-├── recommendation/  # 推荐系统前端（Vue/React）
-├── shop-cards/      # Shoplazza HTML 卡片（嵌入式）
-├── workers/         # Cloudflare Workers 后端
-│   ├── shared/      # 共享模块
-│   ├── manidala-admin/
-│   ├── manidala-creator-hub/
-│   ├── manidala-image/
-│   └── manidala-recommendation/
-└── docs/            # 文档
-```
+## 项目介绍
 
-## 前后端对应
+ManiDala 是一个 POD（Print on Demand）设计平台，支持设计师上传和出售设计作品，集成 SDS Design 工厂和 Shoplazza 电商平台。
 
-| 前端工程       | 后端 Worker             | 位置                               | 状态      |
-| -------------- | ----------------------- | ---------------------------------- | --------- |
-| admin          | manidala-admin          | `workers/manidala-admin/`          | ✅ 已部署 |
-| creator-hub    | manidala-creator-hub    | `workers/manidala-creator-hub/`    | ✅ 已部署 |
-| image          | manidala-image          | `workers/manidala-image/`          | ✅ 已部署 |
-| recommendation | manidala-recommendation | `workers/manidala-recommendation/` | ✅ 已部署 |
-| shop-cards     | manidala-admin          | `workers/manidala-admin/`          | ⏳ 待开发 |
-
-## API 地址
-
-| Worker                  | URL                                                     |
-| ----------------------- | ------------------------------------------------------- |
-| manidala-admin          | https://manidala-admin.soodooi2018.workers.dev          |
-| manidala-creator-hub    | https://manidala-creator-hub.soodooi2018.workers.dev    |
-| manidala-image          | https://manidala-image.soodooi2018.workers.dev          |
-| manidala-recommendation | https://manidala-recommendation.soodooi2018.workers.dev |
-
-## 开发
-
-### 后端开发
+## 快速开始
 
 ```bash
-cd workers/manidala-admin
-npx wrangler dev
-```
+# 克隆项目
+git clone <repo-url>
+cd manidala-v1
 
-### 前端开发
+# 安装依赖
+npm install -g wrangler
 
-```bash
-cd admin
-npm install
-npm run dev
-```
+# 登录 Cloudflare
+npx wrangler login
 
-## 部署
-
-### 后端部署
-
-```bash
+# 部署所有 Worker
 deploy-all.bat  # Windows
 ./deploy-all.sh # Linux/Mac
 ```
 
-### 前端部署
+## 文档
 
-各前端项目独立部署（Vercel/Netlify/AWS S3/Cloudflare Pages）
+- [PRD.md](./PRD.md) - 产品需求文档
+- [database/README.md](./database/README.md) - 数据库说明
+- [docs/](./docs/) - API 文档
+
+## 技术栈
+
+- Cloudflare Workers (后端)
+- Cloudflare D1 (数据库)
+- Cloudflare R2 (存储)
+- Cloudflare Vectorize (向量搜索)
+- Shoplazza API (电商)
+- SDS Design API (POD 工厂)

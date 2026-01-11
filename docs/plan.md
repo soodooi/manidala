@@ -1,4 +1,4 @@
-# 项目 Debug 记录
+# 项目开发记录
 
 > 所有开发过程中遇到的问题记录在此文件，解决后填写解决方案。
 
@@ -9,6 +9,8 @@
 | 文档                                           | 说明                             |
 | ---------------------------------------------- | -------------------------------- |
 | [README.md](../README.md)                      | 项目概览和快速开始               |
+| [PRD.md](../PRD.md)                            | 产品需求文档                     |
+| [database/README.md](../database/README.md)    | 数据库说明                       |
 | [SDS-API.md](SDS-API.md)                       | SDS Design POD 产品 API 接口说明 |
 | [SHOPLAZZA-API.md](SHOPLAZZA-API.md)           | Shoplazza 电商平台 API 接口说明  |
 | [CLOUDFLARE-WORKERS.md](CLOUDFLARE-WORKERS.md) | Cloudflare Workers 完整清单      |
@@ -17,12 +19,12 @@
 
 ## Cloudflare Workers 概览
 
-| Worker                  | 用途          | 域名                 | 状态      |
-| ----------------------- | ------------- | -------------------- | --------- |
-| manidala-admin          | 管理后台 API  | api.manidala.com     | ✅ 已部署 |
-| manidala-creator-hub    | 创作者中心    | creator.manidala.com | ✅ 已部署 |
-| manidala-image          | 图片处理+搜索 | images.manidala.com  | ✅ 已部署 |
-| manidala-recommendation | 推荐系统      | rec.manidala.com     | ✅ 已部署 |
+| Worker | | 状态 |
+用途 | 域名|--------|------|------|------|
+| manidala-admin | 管理后台 API | api.manidala.com | ✅ 已部署 |
+| manidala-creator-hub | 创作者中心 | creator.manidala.com | ✅ 已部署 |
+| manidala-image | 图片处理+搜索 | images.manidala.com | ✅ 已部署 |
+| manidala-recommendation | 推荐系统 | rec.manidala.com | ✅ 已部署 |
 
 ---
 
@@ -69,71 +71,44 @@ deploy-all.bat
 
 ---
 
-## manidala-admin 开发计划
+## 数据库架构（2026-01-11 更新）
 
-### 目标
+### 简化后的核心表
 
-- SDS 产品数据同步
-- Shoplazza 订单对接
-- 英文产品管理
+| 表名                        | 说明                                       | 状态      |
+| --------------------------- | ------------------------------------------ | --------- |
+| `accounts`                  | 用户账户（合并 users, customers, artists） | ✅ 已迁移 |
+| `products`                  | POD 产品模板                               | ✅ 已创建 |
+| `designs`                   | 设计成品                                   | ✅ 已迁移 |
+| `images`                    | 图片资源                                   | ✅ 已有   |
+| `tags`                      | 标签                                       | ✅ 已有   |
+| `entity_tags`               | 实体标签关联                               | ✅ 已创建 |
+| `product_shoplazza_mapping` | Shoplazza 映射                             | ✅ 已创建 |
 
-### 数据库表设计
+### 保留的原始数据表
 
-```sql
--- SDS 产品表
-CREATE TABLE sds_pod_products (
-  id INTEGER PRIMARY KEY,
-  sds_product_id INTEGER,
-  name TEXT,
-  category_id INTEGER,
-  base_price REAL,
-  images TEXT,
-  variants TEXT,
-  print_areas TEXT,
-  status TEXT,
-  synced_at TEXT
-);
+| 表名                   | 说明                 |
+| ---------------------- | -------------------- |
+| `sds_products`         | SDS 产品列表         |
+| `sds_products_english` | SDS 产品英文名       |
+| `sds_raw_products`     | SDS 产品原始详情数据 |
 
--- 英文产品表
-CREATE TABLE english_products (
-  id INTEGER PRIMARY KEY,
-  sds_product_id INTEGER,
-  title TEXT,
-  description TEXT,
-  tags TEXT,
-  images TEXT,
-  price REAL,
-  status TEXT,
-  created_at TEXT
-);
+### 数据迁移统计
 
--- 客户表
-CREATE TABLE customers (
-  id INTEGER PRIMARY KEY,
-  shoplazza_customer_id INTEGER,
-  email TEXT,
-  first_name TEXT,
-  last_name TEXT,
-  phone TEXT,
-  orders_count INTEGER,
-  total_spent REAL,
-  synced_at TEXT
-);
+| 源表                | 目标表                       | 记录数 |
+| ------------------- | ---------------------------- | ------ |
+| `users`             | `accounts` (role='admin')    | 1      |
+| `customers`         | `accounts` (role='customer') | 4      |
+| `manidala_products` | `designs`                    | 268    |
 
--- 订单表
-CREATE TABLE orders (
-  id INTEGER PRIMARY KEY,
-  shoplazza_order_id INTEGER,
-  order_number TEXT,
-  email TEXT,
-  status TEXT,
-  total_price REAL,
-  line_items TEXT,
-  shipping_address TEXT,
-  customer_id INTEGER,
-  created_at TEXT
-);
-```
+### 待清理旧表（验证后可删除）
+
+- `users`, `customers`, `artists`
+- `user_sessions`, `user_favorites`, `user_preferences`, `user_uploads`, `user_behaviors`, `user_purchases`
+- `sds_pod_products`, `sds_product_details`, `sds_product_variants`, `sds_product_categories`, `sds_product_attributers`, `sds_product_textures`
+- `sds_end_products`, `manidala_products`
+
+详见: [database/ARCHITECTURE.md](../database/ARCHITECTURE.md)
 
 ---
 
@@ -160,7 +135,8 @@ xxx
 ```
 
 ### 解决方案
-待填写
+
+xxx
 
 ---
 ```
@@ -168,6 +144,18 @@ xxx
 ---
 
 ## 问题记录
+
+### 2026-01-11 数据库架构优化
+
+**状态**：✅ 已完成
+
+**修改内容**：
+
+1. 创建 `accounts` 表，合并 users, customers, artists
+2. 创建 `designs` 表，迁移 manidala_products
+3. 创建 `entity_tags`, `config`, `collection_items` 表
+4. 保留 `sds_products`, `sds_products_english`, `sds_raw_products`
+5. 更新文档：README.md, ARCHITECTURE.md, schema.sql
 
 ### 待记录问题
 
