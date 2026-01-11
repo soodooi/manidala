@@ -27,3 +27,6 @@
 | 3 | 一键创建根目录 4 个核心空文件 | type nul > deploy-all.bat && type nul > deploy-all.sh && type nul > .env && type nul > .gitignore | 项目根目录下，出现 4 个文件，文件名无误 | |
 ```
 
+D:\code-space\manidala\manidala-v1\admin\DEVELOPMENT.md
+评审一下这个admin开发文档，建立架构文档和配套空文件，基础的功能模块。包括index和其他弹窗页面，子页面等；
+在开发文档上写一下开发计划，告诉他你是项目经理，有以下要求
