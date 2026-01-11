@@ -29,9 +29,9 @@ export const useEndProductsStore = defineStore('end-products', () => {
   async function fetchEndProducts(params?: EndProductQuery) {
     loading.value = true;
     try {
-      const res = await api.get<PaginatedResponse<EndProduct>>('/end-products', {
+      const res = await api.get<EndProduct[]>('/end-products', {
         params: { ...pagination.value, ...filters.value, ...params },
-      });
+      }) as unknown as { data: EndProduct[]; meta: { total: number } };
 
       list.value = res.data;
       if (res.meta) {

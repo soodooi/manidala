@@ -91,7 +91,8 @@ const router = useRouter();
 
 const menuItems = [
   { name: '仪表盘', path: '/', icon: 'home' },
-  { name: '产品管理', path: '/products', icon: 'package' },
+  { name: '产品库', path: '/products', icon: 'package' },
+  { name: '成品管理', path: '/end-products', icon: 'sparkles' },
   { name: '订单管理', path: '/orders', icon: 'shopping-cart' },
   { name: '客户管理', path: '/customers', icon: 'users' },
   { name: '集合管理', path: '/collections', icon: 'folder-image' },
