@@ -1,0 +1,8 @@
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+*/
+
+# SPA 路由重写 - 所有请求都返回 index.html
+/*  /index.html  200
