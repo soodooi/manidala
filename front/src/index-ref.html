@@ -1,0 +1,2902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mandala Healing Art Gallery | Sacred Art Collection</title>
+    <meta name="description" content="Explore beautiful mandala healing art pieces that bring peace and tranquility to your life.">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Noto+Serif+SC:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Shoplazza Liquid Variables -->
+    <script>
+        window.SHOP_CONFIG = {
+            shopUrl: '{{ shop.url }}' || 'https://manidala.myshoplaza.com',
+            apiUrl: 'https://api.manidala.com',
+            cdnUrl: '{{ "image.jpg" | asset_url | split: "image.jpg" | first }}',
+            currency: '{{ shop.currency }}' || 'USD',
+            currencySymbol: '$'
+        };
+    </script>
+    
+    <style>
+        :root {
+            --primary: #AA2B3A;
+            --secondary: #28314E;
+            --bg: #FFF8F0;
+            --text: #28314E;
+            --text-light: #5A6278;
+            --gold: #D4A574;
+        }
+        
+        /* Force Full Width - Override ALL Shoplazza Containers (但不影响header) */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        
+        /* 只重置我们的容器，不影响Shoplazza header */
+        .container, .grid, .title {
+            width: 100% !important;
+            max-width: 100% !important;
+            overflow-x: hidden;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Noto Serif SC', sans-serif;
+            background: #FFF8F0;
+            color: var(--text);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* Main Content - Force Full Width - 突破Shoplazza容器限制 */
+        .container {
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 auto !important;
+            padding: 40px 8px !important;
+            position: relative !important;
+        }
+        
+        .title { 
+            text-align: center; 
+            margin-bottom: 40px; 
+        }
+        
+        .title h2 { 
+            font-size: 32px; 
+            font-weight: 400; 
+            color: var(--primary); 
+            margin-bottom: 12px;
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .title p { 
+            color: var(--text-light); 
+            max-width: 600px; 
+            margin: 0 auto; 
+        }
+        
+        /* Tags Bar */
+        .tags-bar {
+            display: flex;
+            gap: 12px;
+            padding: 0 20px;
+            margin: 0 auto 30px;
+            max-width: 1200px;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            align-items: center;
+        }
+        
+        /* SPU Search Box */
+        .spu-search-box {
+            flex-shrink: 0;
+            position: relative;
+            width: 240px;
+        }
+        
+        .spu-search-input {
+            width: 100%;
+            padding: 8px 36px 8px 16px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 20px;
+            font-size: 14px;
+            color: var(--text);
+            background: white;
+            transition: all 0.2s;
+        }
+        
+        .spu-search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 2px 8px rgba(170,43,58,0.15);
+        }
+        
+        .spu-search-input::placeholder {
+            color: var(--text-light);
+        }
+        
+        .spu-search-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            fill: var(--text-light);
+            pointer-events: none;
+        }
+        
+        .tags-scrollable {
+            display: flex;
+            gap: 8px;
+            flex: 1;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .tags-scrollable::-webkit-scrollbar {
+            height: 4px;
+        }
+        
+        .tags-scrollable::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+        
+        .batch-upload-btn {
+            flex-shrink: 0;
+            margin-left: 12px;
+            padding: 8px 20px;
+            background: linear-gradient(135deg, var(--primary), #8a1f2e);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(170,43,58,0.3);
+        }
+        
+        .batch-upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(170,43,58,0.5);
+        }
+        
+        .tags-bar::-webkit-scrollbar {
+            height: 4px;
+        }
+        
+        .tags-bar::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+        
+        .tag-item {
+            flex-shrink: 0;
+            padding: 8px 16px;
+            background: white;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 20px;
+            font-size: 14px;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        
+        .tag-item:hover {
+            border-color: var(--primary);
+            background: #fff5f7;
+            transform: translateY(-2px);
+        }
+        
+        .tag-item.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .tag-item .tag-icon {
+            margin-right: 4px;
+        }
+
+        /* Pinterest Style Waterfall - Flexbox 9 Columns */
+        .grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 0 4px;
+            width: 100%;
+            max-width: 100%;
+        }
+        
+        .grid .card {
+            flex: 0 0 calc((100% - 72px) / 9);
+            width: calc((100% - 72px) / 9);
+            min-width: 120px;
+        }
+        
+        @media (max-width: 1800px) { 
+            .grid .card { 
+                flex: 0 0 calc((100% - 72px) / 9);
+                width: calc((100% - 72px) / 9);
+            } 
+        }
+        @media (max-width: 1600px) { 
+            .grid .card { 
+                flex: 0 0 calc((100% - 56px) / 7);
+                width: calc((100% - 56px) / 7);
+            } 
+        }
+        @media (max-width: 1400px) { 
+            .grid .card { 
+                flex: 0 0 calc((100% - 48px) / 6);
+                width: calc((100% - 48px) / 6);
+            } 
+        }
+        @media (max-width: 1200px) { 
+            .grid .card { 
+                flex: 0 0 calc((100% - 40px) / 5);
+                width: calc((100% - 40px) / 5);
+            } 
+        }
+        @media (max-width: 992px) { 
+            .grid .card { 
+                flex: 0 0 calc((100% - 32px) / 4);
+                width: calc((100% - 32px) / 4);
+            } 
+        }
+        @media (max-width: 768px) { 
+            .grid .card { 
+                flex: 0 0 calc((100% - 24px) / 3);
+                width: calc((100% - 24px) / 3);
+            } 
+        }
+        @media (max-width: 480px) { 
+            .grid .card { 
+                flex: 0 0 calc((100% - 24px) / 3);
+                width: calc((100% - 24px) / 3);
+            } 
+        }
+
+        /* ===== Card 卡片样式 ===== */
+        .card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            position: relative;
+            transition: all 0.3s ease;
+            /* 移除固定高度，让内容自然撑开 */
+        }
+        
+        .card:hover { 
+            transform: translateY(-4px); 
+            box-shadow: 0 12px 40px rgba(170,43,58,0.15); 
+        }
+        
+        /* 3D竖轴翻转动画 */
+        .card.flipping {
+            animation: flip3DVertical 0.8s ease-in-out;
+            box-shadow: 0 20px 40px rgba(170,43,58,0.4);
+            z-index: 10;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+        
+        @keyframes flip3DVertical {
+            0% { 
+                transform: perspective(1000px) rotateY(0deg);
+                opacity: 1;
+            }
+            50% { 
+                transform: perspective(1000px) rotateY(90deg);
+                opacity: 0.3;
+            }
+            100% { 
+                transform: perspective(1000px) rotateY(0deg);
+                opacity: 1;
+            }
+        }
+        
+        /* 波纹效果层 */
+        .ripple-effect {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(170,43,58,0.4), rgba(170,43,58,0.1), transparent);
+            pointer-events: none;
+            z-index: 20;
+            animation: rippleExpand 1s ease-out;
+        }
+        
+        @keyframes rippleExpand {
+            0% {
+                width: 50px;
+                height: 50px;
+                opacity: 1;
+            }
+            100% {
+                width: 300px;
+                height: 300px;
+                opacity: 0;
+            }
+        }
+        
+        /* Logo扩散动画 */
+        .mandala-logo {
+            background: linear-gradient(135deg, var(--primary), #8a1f2e);
+            border-radius: 50%;
+            padding: 4px;
+        }
+        
+        .mandala-logo .logo-center {
+            animation: centerPulse 2s ease-in-out infinite;
+        }
+        
+        .mandala-logo .ray {
+            animation: rayExpand 2s ease-in-out infinite;
+            transform-origin: 50px 50px;
+        }
+        
+        .mandala-logo .ray-tip {
+            animation: tipPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes centerPulse {
+            0%, 100% { r: 10; opacity: 1; }
+            50% { r: 12; opacity: 0.8; }
+        }
+        
+        @keyframes rayExpand {
+            0%, 100% { 
+                opacity: 0.6; 
+                stroke-width: 2;
+            }
+            50% { 
+                opacity: 1; 
+                stroke-width: 3;
+            }
+        }
+        
+        @keyframes tipPulse {
+            0%, 100% { 
+                opacity: 0.7;
+                transform: scale(1);
+            }
+            50% { 
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+        
+        /* Flip Indicator Badge - 隐藏 */
+        .flip-indicator {
+            display: none !important;
+        }
+        
+        /* Image Container */
+        .card-image {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #f5e6d3, #e8d5c4);
+            min-height: 150px;
+        }
+        
+        .card-image img { 
+            width: 100%; 
+            display: block; 
+            transition: transform 0.3s, filter 0.5s;
+        }
+        
+        .card-image img.loading {
+            filter: blur(10px);
+            transform: scale(1.05);
+        }
+        
+        .card-image img.loaded {
+            filter: blur(0);
+            transform: scale(1);
+        }
+        
+        .card:hover .card-image img.loaded { 
+            transform: scale(1.03); 
+        }
+        
+        /* Loading Placeholder */
+        .card-placeholder {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, #f5e6d3, #e8d5c4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 24px;
+        }
+        
+        .card-placeholder.hidden { display: none; }
+        
+        /* Overlay Info Layer */
+        .card-overlay {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            padding: 40px 12px 12px 12px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .card:hover .card-overlay { opacity: 1; }
+        
+        /* Artist Signature - Always Visible on Bottom Left */
+        .artist-signature {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            font-family: 'Playfair Display', serif;
+            font-size: 14px;
+            font-weight: 500;
+            color: white;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+            z-index: 2;
+            max-width: 60%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        /* Artist Name in Overlay (for shop button) */
+        .artist-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 13px;
+            font-weight: 500;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            max-width: 50%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        /* Shop Button */
+        .shop-btn {
+            width: 36px;
+            height: 36px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            text-decoration: none;
+        }
+        
+        .shop-btn:hover {
+            transform: scale(1.1);
+            background: var(--primary);
+        }
+        
+        .shop-btn:hover svg { fill: white; }
+        
+        .shop-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: var(--primary);
+            transition: fill 0.2s;
+        }
+        
+        .shop-btn.hidden { display: none; }
+        
+        /* Design as Wish Button - 右下角 - 朱红色 */
+        .design-wish-btn {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            padding: 6px 12px;
+            background: linear-gradient(135deg, var(--primary), #8a1f2e);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 3px 10px rgba(170, 43, 58, 0.4);
+            transition: all 0.3s ease;
+            z-index: 10;
+            opacity: 0;
+        }
+        
+        .card:hover .design-wish-btn {
+            opacity: 1;
+        }
+        
+        .design-wish-btn:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 5px 15px rgba(170, 43, 58, 0.6);
+        }
+        
+        .design-wish-btn .icon {
+            font-size: 14px;
+        }
+        
+        /* Modal中的Design as Wish按钮 - 朱红色，放大 */
+        .modal-design-wish-btn {
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(135deg, var(--primary), #8a1f2e);
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(170, 43, 58, 0.4);
+            font-size: 24px;
+        }
+        
+        .modal-design-wish-btn:hover {
+            transform: scale(1.1);
+            background: linear-gradient(135deg, #8a1f2e, var(--primary));
+            box-shadow: 0 6px 20px rgba(170, 43, 58, 0.6);
+        }
+        
+        /* Card Tags Section - Hidden on homepage, shown in modal */
+        .card-tags {
+            display: none;
+        }
+        
+        .card-tag {
+            padding: 4px 8px;
+            background: #f5f5f5;
+            border-radius: 12px;
+            font-size: 11px;
+            color: var(--text-light);
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        
+        .card-tag:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* Loading & Empty */
+        .loading, .empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-light);
+        }
+        
+        /* Modal Dialog - Fixed for Shoplazza */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.95) !important;
+            z-index: 9999 !important;
+            padding: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            backdrop-filter: blur(10px);
+        }
+        
+        .modal.active { 
+            display: block !important;
+        }
+        
+        .modal-content {
+            background: white !important;
+            border-radius: 20px;
+            max-width: 1200px !important;
+            width: 90% !important;
+            margin: 40px auto;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5) !important;
+            display: flex;
+            flex-direction: row;
+        }
+        
+        @media (max-width: 768px) {
+            .modal-content {
+                flex-direction: column;
+                max-width: 95% !important;
+            }
+        }
+        
+        .modal-left {
+            flex: 0 0 60%;
+            display: flex;
+            flex-direction: column;
+            background: white;
+        }
+        
+        @media (max-width: 768px) {
+            .modal-left {
+                flex: 0 0 100%;
+            }
+            .modal-content {
+                flex-direction: column;
+                width: 95% !important;
+            }
+        }
+        
+        .modal-right {
+            flex: 0 0 40%;
+            background: #f9f9f9;
+            padding: 24px;
+        }
+        
+        @media (max-width: 768px) {
+            .modal-right {
+                flex: 0 0 100%;
+            }
+        }
+        
+        /* Image Container with Action Buttons */
+        .modal-image-wrapper {
+            position: relative;
+            background: #f5f5f5;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .modal-image-wrapper img {
+            flex: 1;
+        }
+        
+        /* Image Bottom Actions (inside image, bottom right) */
+        .modal-image-actions {
+            position: absolute;
+            bottom: 16px;
+            right: 16px;
+            display: flex;
+            gap: 12px;
+            z-index: 5;
+            align-items: flex-end;
+        }
+        
+        .modal-action-btn {
+            width: 44px;
+            height: 44px;
+            background: rgba(255,255,255,0.95);
+            border: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            backdrop-filter: blur(10px);
+        }
+        
+        .modal-action-btn:hover {
+            transform: scale(1.1);
+            background: var(--primary);
+            box-shadow: 0 6px 20px rgba(170,43,58,0.3);
+        }
+        
+        .modal-action-btn:hover svg {
+            fill: white;
+        }
+        
+        .modal-action-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--text);
+            transition: fill 0.2s;
+        }
+        
+        .modal-action-btn.active {
+            background: var(--primary);
+        }
+        
+        .modal-action-btn.active svg {
+            fill: white;
+        }
+        
+        /* Artist Signature in Modal */
+        .modal-artist-signature {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 500;
+            color: white;
+            text-shadow: 0 2px 12px rgba(0,0,0,0.8);
+            z-index: 4;
+        }
+        
+        /* Content Below Image */
+        .modal-content-section {
+            padding: 24px;
+            background: white;
+        }
+        
+        /* Comment Section */
+        .comment-section {
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #f0f0f0;
+        }
+        
+        .comment-section h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 16px;
+        }
+        
+        .comment-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .comment-form input,
+        .comment-form textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+        
+        .comment-form input:focus,
+        .comment-form textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .comment-form textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .comment-submit {
+            align-self: flex-end;
+            padding: 10px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .comment-submit:hover {
+            background: #8a1f2e;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(170,43,58,0.3);
+        }
+        
+        .comment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .comment-item {
+            padding: 12px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+        
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .comment-author {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text);
+        }
+        
+        .comment-date {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+        
+        .comment-body {
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--text);
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 40px;
+            height: 40px;
+            background: rgba(0,0,0,0.1);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 24px;
+            color: var(--text);
+            z-index: 10;
+        }
+        
+        .modal-close:hover { background: rgba(0,0,0,0.2); }
+        
+        .modal-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+        
+        .modal-info { 
+            padding: 24px;
+            background: white;
+        }
+        
+        /* Modal Header - User Info */
+        .modal-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .modal-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--gold));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        
+        .modal-user-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .modal-username {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 16px;
+            margin-bottom: 2px;
+        }
+        
+        .modal-email {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+        
+        .modal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            color: var(--primary);
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        
+        .modal-desc {
+            color: var(--text-light);
+            margin-bottom: 16px;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+        
+        /* SPU Info */
+        .modal-spu {
+            background: #f5f5f5;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 12px;
+            color: var(--text-light);
+        }
+        
+        .modal-spu strong {
+            color: var(--text);
+            font-weight: 600;
+        }
+        
+        /* Social Actions */
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .action-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 13px;
+            color: var(--text);
+            font-weight: 500;
+        }
+        
+        .action-btn:hover {
+            border-color: var(--primary);
+            background: #fff5f7;
+            transform: translateY(-2px);
+        }
+        
+        .action-btn.active {
+            border-color: var(--primary);
+            background: #fff5f7;
+            color: var(--primary);
+        }
+        
+        .action-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+        
+        /* Product Grid */
+        .products-section h4 {
+            font-size: 16px;
+            color: var(--text);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #f0f0f0;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: block;
+            position: relative;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-color: var(--primary);
+        }
+        
+        .product-image {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            background: linear-gradient(135deg, #f5e6d3, #e8d5c4);
+        }
+        
+        .product-image.loading {
+            filter: blur(5px);
+        }
+        
+        .product-info { 
+            padding: 10px; 
+        }
+        
+        .product-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text);
+            margin-bottom: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.3;
+        }
+        
+        .product-price {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .product-price.has-discount {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .product-price .original-price {
+            font-size: 12px;
+            color: var(--text-light);
+            text-decoration: line-through;
+            font-weight: normal;
+        }
+        
+        /* Loading skeleton */
+        .product-skeleton {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #f0f0f0;
+        }
+        
+        .skeleton-image {
+            width: 100%;
+            aspect-ratio: 1;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: skeleton-loading 1.5s infinite;
+        }
+        
+        .skeleton-text {
+            height: 16px;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: skeleton-loading 1.5s infinite;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+        
+        @keyframes skeleton-loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        .loading-products {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+        }
+        
+        .loading-products .spinner {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 16px;
+            border: 3px solid #f0f0f0;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .empty-products {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+        }
+        
+        .empty-products .icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+        
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 20px;
+            z-index: 3000;
+            font-size: 14px;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+        
+        /* Flip Status Indicator - 隐藏 */
+        .flip-status {
+            display: none !important;
+        }
+        
+        /* Upload Button */
+        .upload-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(170,43,58,0.4);
+            cursor: pointer;
+            z-index: 100;
+            transition: all 0.3s;
+        }
+        
+        .upload-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 30px rgba(170,43,58,0.6);
+        }
+        
+        .upload-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: white;
+        }
+        
+        #uploadInput {
+            display: none;
+        }
+        
+        /* Mobile Optimization */
+        @media (max-width: 768px) {
+            .card-overlay { opacity: 1; }
+            .header { padding: 12px 16px; }
+            .logo h1 { font-size: 18px; }
+            .nav { gap: 16px; font-size: 13px; }
+            .title h2 { font-size: 24px; }
+            .container { padding: 20px 12px; }
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            .flip-status {
+                bottom: 10px;
+                left: 10px;
+                font-size: 11px;
+                padding: 6px 12px;
+            }
+            .upload-btn {
+                width: 48px;
+                height: 48px;
+                top: 16px;
+                right: 16px;
+            }
+            .upload-btn svg {
+                width: 20px;
+                height: 20px;
+            }
+            /* DesignAsWish按钮移动端优化 */
+            .design-wish-btn {
+                padding: 4px 8px;
+                font-size: 10px;
+                border-radius: 12px;
+                bottom: 6px;
+                right: 6px;
+            }
+            .design-wish-btn .icon {
+                font-size: 12px;
+            }
+        }
+        /* ===== Shoplazza Header ===== */
+        .site-header {
+            background: white;
+            border-bottom: 1px solid #e8e8e8;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+        
+        .site-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            font-weight: 500;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        
+        .site-logo:hover {
+            opacity: 0.8;
+        }
+        
+        .site-nav {
+            display: flex;
+            gap: 32px;
+            flex: 1;
+            justify-content: center;
+        }
+        
+        .site-nav a {
+            text-decoration: none;
+            color: var(--text);
+            font-size: 15px;
+            font-weight: 500;
+            transition: color 0.2s;
+            white-space: nowrap;
+        }
+        
+        .site-nav a:hover {
+            color: var(--primary);
+        }
+        
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-shrink: 0;
+        }
+        
+        .header-icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: transparent;
+            border: none;
+            position: relative;
+        }
+        
+        .header-icon-btn:hover {
+            background: #f5f5f5;
+        }
+        
+        .header-icon-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--text);
+        }
+        
+        .cart-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: var(--primary);
+            color: white;
+            font-size: 10px;
+            font-weight: 600;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Mobile Header */
+        @media (max-width: 768px) {
+            .header-container {
+                padding: 12px 16px;
+            }
+            
+            .site-logo {
+                font-size: 20px;
+            }
+            
+            .site-nav {
+                display: none;
+            }
+            
+            .header-actions {
+                gap: 8px;
+            }
+            
+            .header-icon-btn {
+                width: 36px;
+                height: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom Header（仅在独立部署时显示，Shoplazza环境隐藏）-->
+    <!-- 如果在Shoplazza中，请删除整个<header>标签 -->
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Tags Bar with SPU Search and Batch Upload Button -->
+        <div class="tags-bar" style="margin-top: 0;">
+            <!-- Pinterest-style Search Box -->
+            <div class="spu-search-box">
+                <input type="text" 
+                       class="spu-search-input" 
+                       id="searchInput"
+                       placeholder="Search mandala art, healing, SPU..."
+                       onkeyup="handleSearch(event)"
+                       oninput="handleSearchInput(event)">
+                <svg class="spu-search-icon" viewBox="0 0 24 24">
+                    <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                </svg>
+            </div>
+            
+            <div class="tags-scrollable" id="tagsBar">
+                <!-- Tags will be dynamically inserted -->
+            </div>
+            <button class="batch-upload-btn" onclick="showMyUploads()" style="background:#6B7280;margin-right:8px;">
+                📤 My Uploads
+            </button>
+            <button class="batch-upload-btn" onclick="showFavorites(event)" style="background:#10b981;margin-right:8px;">
+                ⭐ Favorites
+            </button>
+            <button class="batch-upload-btn" onclick="openBatchUpload()">
+                🎨 Upload & Print
+            </button>
+        </div>
+
+        <!-- Waterfall Grid -->
+        <div class="grid" id="grid"></div>
+        
+        <!-- Loading State -->
+        <div class="loading" id="loading" style="display:none;">
+            <p>Loading artworks...</p>
+        </div>
+        
+        <!-- Empty State -->
+        <div class="empty" id="empty" style="display:none;">
+            <p>🕉️ No artworks available</p>
+        </div>
+    </main>
+
+    <!-- Detail Modal -->
+    <div class="modal" id="detailModal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            
+            <!-- Left: Image + Info -->
+            <div class="modal-left" id="modalLeft">
+                <!-- Image with actions will be inserted here -->
+            </div>
+            
+            <!-- Right: Products -->
+            <div class="modal-right" id="modalRight">
+                <!-- Products will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Flip Status Indicator -->
+    <div class="flip-status" id="flipStatus">
+        🔄 Auto-refreshing cards...
+    </div>
+
+    <!-- Batch Upload Modal -->
+    <div class="modal" id="batchUploadModal" onclick="if(event.target===this)closeBatchUpload()">
+        <div class="modal-content" onclick="event.stopPropagation()" style="max-width:700px;">
+            <button class="modal-close" onclick="closeBatchUpload()">&times;</button>
+            <div style="padding:30px;">
+                <h2 style="font-size:24px;font-weight:600;color:var(--primary);margin-bottom:8px;">📤 Batch Upload Images</h2>
+                <p style="color:var(--text-light);margin-bottom:24px;">Select multiple images to upload</p>
+                
+                <!-- Upload Zone -->
+                <div onclick="document.getElementById('batchFileInput').click()" style="border:3px dashed #ddd;border-radius:12px;padding:40px 20px;text-align:center;cursor:pointer;background:#fafafa;transition:all 0.3s;margin-bottom:20px;" onmouseover="this.style.borderColor='var(--primary)';this.style.background='#fff5f7';" onmouseout="this.style.borderColor='#ddd';this.style.background='#fafafa';">
+                    <div style="font-size:48px;margin-bottom:12px;">📁</div>
+                    <div style="font-size:16px;color:var(--text);margin-bottom:6px;">Drag images here, or click to select files</div>
+                    <div style="font-size:13px;color:var(--text-light);">Supports JPG, PNG, GIF, WEBP formats</div>
+                </div>
+                <input type="file" id="batchFileInput" multiple accept="image/*" onchange="handleBatchFiles(this.files)" style="display:none;">
+                
+                <!-- File List -->
+                <div id="batchFileList" style="max-height:300px;overflow-y:auto;margin-bottom:20px;"></div>
+                
+                <!-- Action Buttons -->
+                <div style="display:flex;gap:12px;">
+                    <button onclick="closeBatchUpload()" style="flex:1;padding:12px;background:#f5f5f5;color:var(--text);border:none;border-radius:8px;font-size:15px;font-weight:500;cursor:pointer;">Cancel</button>
+                    <button id="batchUploadBtn" onclick="startBatchUpload()" disabled style="flex:1;padding:12px;background:var(--primary);color:white;border:none;border-radius:8px;font-size:15px;font-weight:500;cursor:pointer;transition:all 0.2s;" onmouseover="if(!this.disabled){this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(170,43,58,0.3)';}" onmouseout="this.style.transform='';this.style.boxShadow='';">Start Upload</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const CONFIG = {
+            API: window.SHOP_CONFIG.apiUrl || 'https://api.manidala.com',
+            REC_API: 'https://rec.manidala.com',
+            IMAGES_API: 'https://images.manidala.com',
+            USER_API: 'https://user-data-api.soodooi2018.workers.dev',
+            SHOP_URL: window.SHOP_CONFIG.shopUrl || 'https://manidala.myshoplaza.com'
+        };
+        const API = CONFIG.API;
+        const SHOP_URL = CONFIG.SHOP_URL;
+        
+        // 获取或创建用户ID（持久化标识）
+        function getUserId() {
+            let userId = localStorage.getItem('mnd_user_id');
+            if (!userId) {
+                userId = 'user_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
+                localStorage.setItem('mnd_user_id', userId);
+            }
+            return userId;
+        }
+        
+        // 获取用户显示名称
+        function getUserDisplayName() {
+            return localStorage.getItem('mnd_user_name') || 'Guest';
+        }
+        
+        // 设置用户名称
+        function setUserName(name) {
+            if (name && name.trim()) {
+                localStorage.setItem('mnd_user_name', name.trim());
+            }
+        }
+        
+        // 获取Shoplazza token（用于API调用）
+        function getShoplazzaToken() {
+            // 从cookie或localStorage获取
+            return localStorage.getItem('shoplazza_token') ||
+                   document.cookie.split('; ').find(row => row.startsWith('_shopify_s='))?.split('=')[1] ||
+                   null;
+        }
+        
+        let offset = 0;
+        const limit = 100; // ⭐ 增加预加载数量
+        let loading = false;
+        let hasMore = true;
+        let allImages = [];
+        let collectionsMap = new Map();
+        let viewedCards = new Set();
+        let visibleCards = new Set(); // Track cards in viewport
+        let flipInterval = null;
+        let intersectionObserver = null;
+        let sessionId = getSessionId();
+        
+        // 获取或创建session ID
+        function getSessionId() {
+            let sid = localStorage.getItem('mnd_session_id');
+            if (!sid) {
+                sid = 'session_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
+                localStorage.setItem('mnd_session_id', sid);
+            }
+            return sid;
+        }
+
+        // Tags configuration
+        const RECOMMENDED_TAGS = [
+            { name: 'All', icon: '🌟', value: '' },
+            { name: 'Healing', icon: '💚', value: 'healing' },
+            { name: 'Calm', icon: '☮️', value: 'calm' },
+            { name: 'Mandala', icon: '🕉️', value: 'mandala' },
+            { name: 'Energy', icon: '⚡', value: 'energy' },
+            { name: 'Peace', icon: '🕊️', value: 'peace' },
+            { name: 'Sacred', icon: '✨', value: 'sacred' },
+            { name: 'Meditation', icon: '🧘', value: 'meditation' }
+        ];
+        
+        let activeTag = '';
+        let searchHistory = JSON.parse(localStorage.getItem('searchHistory') || '[]');
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Force full width on all parent containers
+            forceFullWidth();
+            
+            // Setup viewport observer
+            setupViewportObserver();
+            
+            // Initialize tags bar
+            initializeTags();
+            
+            await loadCollections();
+            await loadImages();
+            startAutoFlip();
+        });
+        
+        // Initialize tags bar
+        function initializeTags() {
+            const tagsBar = document.getElementById('tagsBar');
+            
+            // Render recommended tags
+            RECOMMENDED_TAGS.forEach(tag => {
+                const tagEl = document.createElement('div');
+                tagEl.className = 'tag-item' + (tag.value === activeTag ? ' active' : '');
+                tagEl.innerHTML = `<span class="tag-icon">${tag.icon}</span>${tag.name}`;
+                tagEl.onclick = () => filterByTag(tag.value, tagEl);
+                tagsBar.appendChild(tagEl);
+            });
+            
+            // Render search history (if any)
+            if (searchHistory.length > 0) {
+                searchHistory.slice(0, 5).forEach(tag => {
+                    const tagEl = document.createElement('div');
+                    tagEl.className = 'tag-item';
+                    tagEl.innerHTML = `<span class="tag-icon">🔍</span>${tag}`;
+                    tagEl.onclick = () => filterByTag(tag, tagEl);
+                    tagsBar.appendChild(tagEl);
+                });
+            }
+        }
+        
+        // Filter by tag
+        function filterByTag(tagValue, tagElement) {
+            activeTag = tagValue;
+            
+            // Update active state
+            document.querySelectorAll('.tag-item').forEach(el => el.classList.remove('active'));
+            if (tagElement) {
+                tagElement.classList.add('active');
+            }
+            
+            // Add to search history (if not a recommended tag and not 'All')
+            if (tagValue && !RECOMMENDED_TAGS.some(t => t.value === tagValue)) {
+                if (!searchHistory.includes(tagValue)) {
+                    searchHistory.unshift(tagValue);
+                    searchHistory = searchHistory.slice(0, 10); // Keep only 10
+                    localStorage.setItem('searchHistory', JSON.stringify(searchHistory));
+                }
+            }
+            
+            // Reload images with filter
+            offset = 0;
+            document.getElementById('grid').innerHTML = '';
+            allImages = [];
+            hasMore = true;
+            loadImages();
+            
+            showToast(tagValue ? `Filtered by: ${tagValue}` : 'Showing all artworks');
+        }
+        
+        // ⭐ Pinterest-style Multi-dimensional Search
+        function handleSearch(event) {
+            // Trigger search on Enter key
+            if (event.key === 'Enter') {
+                const searchInput = document.getElementById('searchInput');
+                const query = searchInput.value.trim().toLowerCase();
+                
+                if (!query) {
+                    // Empty search - show all
+                    offset = 0;
+                    document.getElementById('grid').innerHTML = '';
+                    allImages = [];
+                    hasMore = true;
+                    loadImages();
+                    return;
+                }
+                
+                console.log(`🔍 Pinterest-style search: ${query}`);
+                
+                // Multi-dimensional search: title, tags, SPU, description, artist
+                const filteredImages = allImages.filter(img => {
+                    const searchableFields = [
+                        img.title || '',
+                        img.description || '',
+                        img.artist || '',
+                        img.spu_code || '',
+                        Array.isArray(img.tags) ? img.tags.join(' ') : (img.tags || '')
+                    ].map(f => f.toLowerCase());
+                    
+                    // Check if query matches any field
+                    return searchableFields.some(field => field.includes(query));
+                });
+                
+                if (filteredImages.length === 0) {
+                    showToast(`❌ No results for "${query}"`);
+                    // Clear grid and show empty state
+                    document.getElementById('grid').innerHTML = '';
+                    showEmpty(true);
+                    return;
+                }
+                
+                // Clear grid and show filtered results
+                showEmpty(false);
+                const grid = document.getElementById('grid');
+                grid.innerHTML = '';
+                renderCards(filteredImages);
+                
+                // Deactivate all tags
+                document.querySelectorAll('.tag-item').forEach(el => el.classList.remove('active'));
+                
+                // Add to search history
+                if (!searchHistory.includes(query)) {
+                    searchHistory.unshift(query);
+                    searchHistory = searchHistory.slice(0, 10);
+                    localStorage.setItem('searchHistory', JSON.stringify(searchHistory));
+                    
+                    // Add search term to tags bar
+                    addSearchTag(query);
+                }
+                
+                showToast(`✅ Found ${filteredImages.length} result(s)`);
+                
+                console.log(`📊 Search results: ${filteredImages.length} images`);
+            }
+        }
+        
+        // Handle search input (real-time feedback)
+        function handleSearchInput(event) {
+            const query = event.target.value.trim();
+            
+            // If user clears the search box, reset to show all
+            if (query === '' && event.inputType === 'deleteContentBackward') {
+                console.log('🔄 Search cleared, showing all images');
+                // Don't reload immediately, wait for user to press Enter or finish typing
+            }
+        }
+        
+        // Add search term as a tag in the tags bar
+        function addSearchTag(searchTerm) {
+            const tagsBar = document.getElementById('tagsBar');
+            
+            // Check if tag already exists
+            const existingTags = Array.from(tagsBar.children).map(el => el.textContent.replace('🔍', '').trim());
+            if (existingTags.includes(searchTerm)) {
+                return;
+            }
+            
+            // Remove old search history tags (keep only 5)
+            const searchTags = Array.from(tagsBar.children).filter(el => el.textContent.includes('🔍'));
+            if (searchTags.length >= 5) {
+                searchTags[searchTags.length - 1].remove();
+            }
+            
+            // Add new search tag
+            const tagEl = document.createElement('div');
+            tagEl.className = 'tag-item active';
+            tagEl.innerHTML = `<span class="tag-icon">🔍</span>${searchTerm}`;
+            tagEl.onclick = () => {
+                document.getElementById('searchInput').value = searchTerm;
+                handleSearch({ key: 'Enter' });
+            };
+            
+            // Insert after recommended tags (first 8 items)
+            const recommendedCount = RECOMMENDED_TAGS.length;
+            if (tagsBar.children.length > recommendedCount) {
+                tagsBar.insertBefore(tagEl, tagsBar.children[recommendedCount]);
+            } else {
+                tagsBar.appendChild(tagEl);
+            }
+        }
+        
+        // Setup Intersection Observer to track visible cards
+        function setupViewportObserver() {
+            const options = {
+                root: null, // viewport
+                rootMargin: '0px',
+                threshold: 0.1 // 10% of card is visible
+            };
+            
+            intersectionObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    const cardId = entry.target.dataset.imageId;
+                    if (entry.isIntersecting) {
+                        visibleCards.add(cardId);
+                    } else {
+                        visibleCards.delete(cardId);
+                    }
+                });
+                
+                // Log visible cards count for debugging
+                console.log(`📊 Visible cards: ${visibleCards.size}`);
+            }, options);
+        }
+        
+        // Force full width on all parent containers
+        function forceFullWidth() {
+            const grid = document.getElementById('grid');
+            if (!grid) return;
+            
+            // 简单的全宽处理，添加overflow控制
+            let current = grid.parentElement;
+            while (current && current !== document.body) {
+                current.style.width = '100%';
+                current.style.maxWidth = '100%';
+                current.style.overflowX = 'hidden';
+                current = current.parentElement;
+            }
+            
+            // 确保body也不会横向滚动
+            document.body.style.overflowX = 'hidden';
+            
+            console.log('✅ Forced full width on all containers');
+            console.log('📐 Grid width:', grid.offsetWidth, 'px');
+        }
+
+        // Load all collection information
+        async function loadCollections() {
+            try {
+                const res = await fetch(`${API}/api/collections`);
+                const data = await res.json();
+                
+                if (data.success && data.collections) {
+                    data.collections.forEach(col => {
+                        collectionsMap.set(col.handle, col);
+                    });
+                }
+            } catch (err) {
+                console.log('Failed to load collections', err);
+            }
+        }
+
+        // Load images - 优先使用推荐API
+        async function loadImages(reset = false) {
+            if (loading || (!hasMore && !reset)) return;
+            
+            if (reset) {
+                offset = 0;
+                document.getElementById('grid').innerHTML = '';
+                hasMore = true;
+                allImages = [];
+            }
+            
+            loading = true;
+            showLoading(true);
+
+            try {
+                let data = null;
+                
+                // 优先尝试推荐API
+                try {
+                    const recUrl = `${CONFIG.REC_API}/api/recommendations?session_id=${sessionId}&scene=homepage_gallery&type=image&limit=${limit}&offset=${offset}&strategy=mixed`;
+                    console.log('🎯 调用推荐API:', recUrl);
+                    
+                    const recRes = await fetch(recUrl);
+                    if (recRes.ok) {
+                        const recData = await recRes.json();
+                        if (recData.success && recData.data && recData.data.length > 0) {
+                            data = recData;
+                            console.log(`✅ 推荐API成功: ${recData.data.length} 张图片`);
+                        }
+                    }
+                } catch (recErr) {
+                    console.warn('⚠️ 推荐API失败，回退到Images API:', recErr);
+                }
+                
+                // 回退：使用Images API
+                if (!data) {
+                    const imgUrl = `${CONFIG.IMAGES_API}/api/images?limit=${limit}&offset=${offset}${activeTag ? '&tag=' + activeTag : ''}`;
+                    console.log('📷 调用Images API:', imgUrl);
+                    
+                    const res = await fetch(imgUrl);
+                    data = await res.json();
+                    console.log(`✅ Images API: ${data.data?.length || 0} 张图片 (来源: ${data.source})`);
+                }
+                
+                if (data && data.success && data.data && data.data.length > 0) {
+                    allImages = allImages.concat(data.data);
+                    renderCards(data.data);
+                    offset += data.data.length;
+                    hasMore = data.data.length === limit;
+                } else if (offset === 0) {
+                    showEmpty(true);
+                }
+            } catch (err) {
+                console.error('Loading failed:', err);
+                if (offset === 0) {
+                    renderDemoCards();
+                }
+            } finally {
+                loading = false;
+                showLoading(false);
+            }
+        }
+
+        // ===== 渲染卡片 - Flexbox布局 =====
+        function renderCards(images) {
+            const grid = document.getElementById('grid');
+            
+            images.forEach(img => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.imageId = img.id;
+                
+                const artistName = img.artist || img.title?.split('-')[0] || 'Mandala Art';
+                const spuCode = img.spu_code || img.collection_handle;
+                const collectionUrl = spuCode ? `/collections/${spuCode}` : '#';
+                const hasProducts = spuCode && collectionsMap.has(spuCode);
+                
+                const imageUrl = img.url || img.image_url;
+                const thumbUrl = imageUrl + '?x-oss-process=image/resize,w_400,m_lfit/format,webp/quality,q_80';
+                
+                // Get tags array
+                const tags = Array.isArray(img.tags) ? img.tags : (img.tags ? img.tags.split(',') : []);
+                const displayTags = tags.slice(0, 3); // Show max 3 tags
+                
+                card.innerHTML = `
+                    <div class="flip-indicator">NEW</div>
+                    <div class="card-image">
+                        <div class="card-placeholder">🕉️</div>
+                        <img src="${thumbUrl}" 
+                             data-full="${imageUrl}"
+                             alt="${img.title || 'Mandala Art'}" 
+                             loading="lazy"
+                             class="loading"
+                             onload="this.classList.remove('loading');this.classList.add('loaded');this.previousElementSibling.classList.add('hidden');"
+                             onerror="this.src='${imageUrl}';this.classList.add('loaded');">
+                        <div class="artist-signature">${artistName}</div>
+                        
+                        <!-- Design as Wish Button -->
+                        <button class="design-wish-btn" 
+                                onclick="event.stopPropagation(); openDesignWish('${imageUrl}', '${img.id}');"
+                                title="Design as you wish">
+                            <span class="icon">✨</span>DesignAsWish
+                        </button>
+                        
+                        <div class="card-overlay">
+                            <a href="${collectionUrl}" 
+                               class="shop-btn ${hasProducts ? '' : 'hidden'}" 
+                               onclick="event.stopPropagation();"
+                               title="Shop this design">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-tags">
+                        ${displayTags.length > 0 ? displayTags.map(tag => `<span class="card-tag">${tag.trim()}</span>`).join('') : '<span class="card-tag">Mandala</span>'}
+                    </div>
+                `;
+                
+                card.onclick = () => {
+                    viewedCards.add(img.id);
+                    openDetail(img);
+                };
+                
+                // Observe this card for viewport visibility（不在特殊视图中）
+                if (intersectionObserver && !document.querySelector('#backToGallery')) {
+                    intersectionObserver.observe(card);
+                }
+                
+                grid.appendChild(card);
+            });
+        }
+
+        // Render demo cards
+        function renderDemoCards() {
+            const demoImages = [];
+            for (let i = 1; i <= 20; i++) {
+                demoImages.push({
+                    id: i,
+                    title: `Mandala Art-${i}`,
+                    artist: 'Mandala Artist',
+                    url: `https://picsum.photos/400/${300 + Math.floor(Math.random() * 200)}?random=${i}`
+                });
+            }
+            renderCards(demoImages);
+        }
+
+        // Open detail modal - New Layout (Left: Image+Info, Right: Products)
+        function openDetail(img) {
+            try {
+                console.log('🖼️ Opening modal for image:', img.id);
+                
+                const modal = document.getElementById('detailModal');
+                const modalLeft = document.getElementById('modalLeft');
+                const modalRight = document.getElementById('modalRight');
+                const imageUrl = img.url || img.image_url;
+                
+                if (!modal || !modalLeft || !modalRight) {
+                    console.error('❌ Modal elements not found!');
+                    return;
+                }
+                
+                // ⭐ 停止翻牌功能
+                if (flipInterval) {
+                    clearInterval(flipInterval);
+                    flipInterval = null;
+                    console.log('🛑 Flip stopped (modal opened)');
+                }
+                
+                // ⭐ Use cached modal_data from backend (零延迟!)
+                const modalData = img.modal_data || {};
+                const user = modalData.user || { nickname: 'Mandala Artist', email: 'artist@mandala.art', avatar_initial: 'M' };
+                const stats = modalData.stats || { likes: 0, saves: 0, views: 0, comments: 0 };
+                const collection = modalData.collection;
+                const products = modalData.products || [];
+                const artistName = user.nickname;
+                
+                // Debug: 打印collection信息
+                console.log('📦 Collection data:', collection);
+                console.log('🛒 Products count:', products.length);
+            
+                // === LEFT SIDE: Image + Info ===
+            const leftContent = `
+                <!-- Image with Actions -->
+                <div class="modal-image-wrapper">
+                    <img src="${imageUrl}?x-oss-process=image/resize,w_1200,m_lfit/format,webp" 
+                         alt="${img.title || 'Mandala Art'}" 
+                         class="modal-image">
+                    
+                    <!-- Artist Signature -->
+                    <div class="modal-artist-signature">${artistName}</div>
+                    
+                    <!-- PIN Button (Top Right) -->
+                    ${collection ? `
+                    <button class="modal-action-btn" title="Shop" onclick="window.open('${collection.url}', '_blank')" style="position:absolute;top:16px;right:16px;">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+                        </svg>
+                    </button>
+                    ` : ''}
+                    
+                    <!-- Like & Save & PNG Download & Design Buttons (Bottom Right) -->
+                    <div class="modal-image-actions">
+                        <button class="modal-action-btn" title="Like" onclick="toggleLike(event)">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                            </svg>
+                        </button>
+                        <button class="modal-action-btn ${checkIfFavorited(img.id) ? 'active' : ''}" title="Save to Favorites" onclick="toggleSave(event, ${img.id})">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/>
+                            </svg>
+                        </button>
+                        <button class="modal-action-btn" title="Download PNG (Remove Background)" onclick="downloadPNG(event, ${img.id})">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+                            </svg>
+                        </button>
+                        <button class="modal-design-wish-btn" 
+                                onclick="event.stopPropagation(); openDesignWish('${imageUrl}', '${img.id}');"
+                                title="DesignAsWish">
+                            ✨
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Content Below Image -->
+                <div class="modal-content-section">
+                    <!-- Title & Description -->
+                    <h3 class="modal-title">${img.title || 'Mandala Healing Art'}</h3>
+                    <p class="modal-desc">${img.description || 'A beautiful healing mandala artwork that brings peace and harmony to your life.'}</p>
+                    
+                    <!-- SPU Info Section -->
+                    ${img.spu_code ? `
+                    <div style="background: #f5f5f5; padding: 12px; border-radius: 8px; margin-top: 16px;">
+                        <div style="font-size: 11px; color: var(--text-light); margin-bottom: 6px;">SPU CODE</div>
+                        <div style="font-family: monospace; font-size: 13px; font-weight: 600; color: var(--primary); margin-bottom: 4px;">${img.spu_code}</div>
+                        ${collection ? `
+                        <div style="font-size: 12px; color: var(--text); margin-top: 6px;">
+                            Collection: <strong>${collection.name}</strong>
+                        </div>
+                        <a href="${collection.url}" target="_blank" style="display: inline-block; margin-top: 8px; font-size: 12px; color: var(--primary); text-decoration: none;">
+                            View Collection →
+                        </a>
+                        ` : '<div style="font-size: 11px; color: var(--text-light); margin-top: 4px;">No collection yet</div>'}
+                    </div>
+                    ` : '<div style="font-size: 12px; color: var(--text-light); margin-top: 16px;">No SPU assigned</div>'}
+                </div>
+            `;
+            
+            // === RIGHT SIDE: Products - Show Real Product Images ===
+            let rightContent = '<div style="padding:20px;height:100%;overflow-y:auto;">';
+            
+            if (collection) {
+                rightContent += `
+                    <div style="text-align:center;margin-bottom:24px;">
+                        <h4 style="font-size:20px;font-weight:600;color:var(--primary);margin-bottom:16px;">
+                            🛒 Shop This Collection
+                        </h4>
+                    </div>
+                `;
+                
+                // ⭐ 解析JSON字符串 - 显示真实商品图片（从collection.product_images获取，最多6个，3x2布局）
+                let productImages = [];
+                if (collection.product_images) {
+                    try {
+                        productImages = typeof collection.product_images === 'string' 
+                            ? JSON.parse(collection.product_images) 
+                            : collection.product_images;
+                    } catch (e) {
+                        console.error('Failed to parse product_images:', e);
+                    }
+                }
+                
+                if (productImages && productImages.length > 0) {
+                    const displayProducts = productImages.slice(0, 6);
+                    rightContent += `
+                        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+                            ${displayProducts.map(product => `
+                                <a href="${product.url || collection.url}" target="_blank"
+                                   style="background:white;border-radius:12px;overflow:hidden;
+                                          border:2px solid #f0f0f0;text-decoration:none;
+                                          transition:all 0.3s;display:block;"
+                                   onmouseover="this.style.transform='translateY(-4px)';this.style.borderColor='var(--primary)';this.style.boxShadow='0 8px 20px rgba(170,43,58,0.15)';"
+                                   onmouseout="this.style.transform='';this.style.borderColor='#f0f0f0';this.style.boxShadow='';">
+                                    <img src="${product.image || product.image_url || imageUrl}" 
+                                         alt="${product.title}"
+                                         style="width:100%;aspect-ratio:1;object-fit:cover;display:block;"
+                                         onerror="this.src='${imageUrl}';">
+                                    <div style="padding:12px;text-align:center;">
+                                        <div style="font-size:12px;color:var(--text);font-weight:500;
+                                                    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                                            ${product.title}
+                                        </div>
+                                        <div style="font-size:13px;color:var(--primary);margin-top:4px;font-weight:600;">
+                                            ${product.price}
+                                        </div>
+                                    </div>
+                                </a>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    // Fallback: 如果没有商品数据，使用当前图片
+                    const productImage = imageUrl + '?x-oss-process=image/resize,w_300,m_lfit/format,webp';
+                    rightContent += `
+                        <div style="text-align:center;color:var(--text-light);padding:20px;">
+                            <p>🎨</p>
+                            <p style="margin-top:12px;">Loading products...</p>
+                        </div>
+                    `;
+                }
+            } else if (products && products.length > 0) {
+                // Fallback: 如果有产品数据，显示卡片
+                rightContent += `
+                    <div style="padding:20px 0;">
+                        <h4 style="font-size:18px;font-weight:600;color:var(--text);margin-bottom:16px;padding:0 20px;">
+                            🛒 Shop This Design
+                        </h4>
+                        <div class="product-grid" style="grid-template-columns:1fr;padding:0 20px;">
+                            ${products.map(p => `
+                                <a href="${p.url}" class="product-card" target="_blank">
+                                    <img src="${p.image}" alt="${p.title}" class="product-image" loading="lazy">
+                                    <div class="product-info">
+                                        <div class="product-title">${p.title}</div>
+                                        <div class="product-price">${p.price}</div>
+                                    </div>
+                                </a>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else {
+                rightContent += `
+                    <div style="text-align:center;color:var(--text-light);padding:40px 20px;">
+                        <p>🎨</p>
+                        <p style="margin-top:12px;">No products available yet</p>
+                    </div>
+                `;
+            }
+            
+            rightContent += `
+                <!-- Comment Section -->
+                <div style="margin-top: 24px; padding-top: 24px; border-top: 2px solid #e0e0e0;">
+                    <h4 style="font-size:16px;font-weight:600;color:var(--text);margin-bottom:16px;">💬 Comments</h4>
+                    
+                    <!-- Comment Form -->
+                    <form class="comment-form" onsubmit="submitComment(event, ${img.id})" style="margin-bottom:20px;">
+                        <div style="display:flex;gap:12px;margin-bottom:12px;">
+                            <input type="text" placeholder="Your Name" required style="flex:1;padding:10px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:14px;">
+                            <input type="email" placeholder="Your Email" required style="flex:1;padding:10px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:14px;">
+                        </div>
+                        <textarea placeholder="Write your comment..." required style="width:100%;padding:10px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:14px;min-height:80px;resize:vertical;margin-bottom:12px;"></textarea>
+                        <button type="submit" style="padding:10px 24px;background:var(--primary);color:white;border:none;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;float:right;">Submit Comment</button>
+                        <div style="clear:both;"></div>
+                    </form>
+                    
+                    <!-- Comment List -->
+                    <div style="display:flex;flex-direction:column;gap:16px;">
+                        <div style="padding:12px;background:white;border-radius:8px;border:1px solid #f0f0f0;">
+                            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                                <span style="font-weight:600;font-size:14px;color:var(--text);">Sarah</span>
+                                <span style="font-size:12px;color:var(--text-light);">2 days ago</span>
+                            </div>
+                            <div style="font-size:14px;line-height:1.5;color:var(--text);">Beautiful mandala! The colors are so healing.</div>
+                        </div>
+                        <div style="padding:12px;background:white;border-radius:8px;border:1px solid #f0f0f0;">
+                            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                                <span style="font-weight:600;font-size:14px;color:var(--text);">Mike</span>
+                                <span style="font-size:12px;color:var(--text-light);">1 week ago</span>
+                            </div>
+                            <div style="font-size:14px;line-height:1.5;color:var(--text);">Love this design! Where can I get it printed?</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            rightContent += '</div>';
+            
+            // Update modal content
+            modalLeft.innerHTML = leftContent;
+            modalRight.innerHTML = rightContent;
+            
+            // Show modal
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            
+            console.log('✅ Modal opened with new layout!');
+            } catch (error) {
+                console.error('❌ Error opening modal:', error);
+                showToast('⚠️ Error opening image details');
+            }
+        }
+        
+        // Check if image is favorited
+        function checkIfFavorited(imageId) {
+            const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+            return favorites.includes(imageId);
+        }
+        
+        // Toggle like button
+        function toggleLike(event) {
+            event.stopPropagation();
+            const btn = event.currentTarget;
+            btn.classList.toggle('active');
+            showToast(btn.classList.contains('active') ? '❤️ Liked!' : 'Like removed');
+        }
+        
+        // Toggle save button（简化版）
+        async function toggleSave(event, imageId) {
+            event.stopPropagation();
+            const btn = event.currentTarget;
+            const isActive = btn.classList.contains('active');
+            btn.classList.toggle('active');
+            
+            const token = getShoplazzaToken();
+            
+            if (token) {
+                // 使用User Data API
+                try {
+                    const response = await fetch(`${CONFIG.USER_API}/api/user/favorites`, {
+                        method: isActive ? 'DELETE' : 'POST',
+                        headers: {
+                            'X-Shoplazza-Token': token,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ image_id: imageId })
+                    });
+                    
+                    const result = await response.json();
+                    if (result.success) {
+                        showToast(isActive ? 'Removed from favorites' : '⭐ Saved to My Favorites!');
+                    } else {
+                        // API失败，回退到localStorage
+                        throw new Error('API failed');
+                    }
+                } catch (error) {
+                    console.warn('User API failed, using localStorage:', error);
+                    updateFavoritesLocalStorage(imageId, !isActive);
+                }
+            } else {
+                // 未登录，使用localStorage
+                updateFavoritesLocalStorage(imageId, !isActive);
+            }
+        }
+        
+        // 更新localStorage收藏
+        function updateFavoritesLocalStorage(imageId, add) {
+            let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+            if (add) {
+                if (!favorites.includes(imageId)) {
+                    favorites.push(imageId);
+                }
+                showToast('⭐ Saved to My Favorites!');
+            } else {
+                favorites = favorites.filter(id => id !== imageId);
+                showToast('Removed from favorites');
+            }
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+        }
+        
+        // Show My Uploads（从数据库加载特定ID）
+        async function showMyUploads() {
+            const uploadHistory = JSON.parse(localStorage.getItem('my_uploads') || '[]');
+            
+            console.log('Upload history:', uploadHistory);
+            
+            if (uploadHistory.length === 0) {
+                showToast('No uploads yet. Upload some images to see them here!');
+                return;
+            }
+            
+            // 强制从数据库加载这些特定ID的图片
+            try {
+                showToast('Loading your uploads...');
+                const ids = uploadHistory.join(',');
+                const response = await fetch(`${CONFIG.IMAGES_API}/api/images?ids=${ids}&source=db`);
+                const data = await response.json();
+                
+                if (data.success && data.data && data.data.length > 0) {
+                    displayFilteredImages(data.data, `📤 My Uploads (${data.data.length})`);
+                } else {
+                    showToast('Your uploads are not found. They may have been deleted.');
+                }
+            } catch (error) {
+                console.error('Failed to load uploads:', error);
+                showToast('Failed to load your uploads');
+            }
+        }
+        
+        // Helper function to display filtered images
+        function displayFilteredImages(images, titleText) {
+            // 停止auto-flip
+            if (flipInterval) {
+                clearInterval(flipInterval);
+                flipInterval = null;
+                console.log('🛑 Auto-flip stopped (filtered view)');
+            }
+            
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            renderCards(images);
+            
+            // Update title
+            document.querySelector('.title h2').textContent = titleText;
+            document.querySelector('.title p').textContent = `${images.length} image${images.length > 1 ? 's' : ''}`;
+            
+            // Add back button
+            addBackButton();
+            
+            showToast(`Showing ${images.length} image${images.length > 1 ? 's' : ''}`);
+        }
+        
+        // Show favorites
+        async function showFavorites(event) {
+            event.preventDefault();
+            const favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+            
+            console.log('Favorites:', favorites);
+            
+            if (favorites.length === 0) {
+                showToast('No favorites yet. Click the ⭐ button to save images!');
+                return;
+            }
+            
+            // 从数据库加载这些ID的图片
+            try {
+                showToast('Loading your favorites...');
+                const ids = favorites.join(',');
+                const response = await fetch(`${CONFIG.IMAGES_API}/api/images?ids=${ids}&source=db`);
+                const data = await response.json();
+                
+                if (data.success && data.data && data.data.length > 0) {
+                    displayFilteredImages(data.data, `⭐ My Favorites (${data.data.length})`);
+                    // 添加清除收藏按钮
+                    addClearFavoritesButton();
+                } else {
+                    showToast('Your favorites are not found. Scroll down to load more images.');
+                }
+            } catch (error) {
+                console.error('Failed to load favorites:', error);
+                showToast('Failed to load favorites');
+            }
+        }
+        
+        // Helper function to add back button
+        function addBackButton() {
+            if (!document.getElementById('backToGallery')) {
+                const backBtn = document.createElement('button');
+                backBtn.id = 'backToGallery';
+                backBtn.textContent = '← Back to Gallery';
+                backBtn.style.cssText = 'margin:0 auto 20px;display:block;padding:10px 24px;background:var(--primary);color:white;border:none;border-radius:20px;font-size:14px;font-weight:500;cursor:pointer;transition:all 0.2s;';
+                backBtn.onclick = () => {
+                    document.querySelector('.title h2').textContent = 'Healing Art Gallery';
+                    document.querySelector('.title p').textContent = 'Explore beautiful mandala healing art that brings peace and tranquility to your life';
+                    backBtn.remove();
+                    offset = 0;
+                    document.getElementById('grid').innerHTML = '';
+                    allImages = [];
+                    hasMore = true;
+                    loadImages();
+                    
+                    // 恢复auto-flip
+                    if (!flipInterval) {
+                        setTimeout(() => {
+                            flipInterval = setInterval(() => {
+                                flipRandomCard();
+                            }, 5000);
+                            console.log('▶️ Auto-flip resumed');
+                        }, 2000);
+                    }
+                };
+                document.querySelector('.title').appendChild(backBtn);
+            }
+        }
+        
+        // Add clear favorites button
+        function addClearFavoritesButton() {
+            if (!document.getElementById('clearFavorites')) {
+                const clearBtn = document.createElement('button');
+                clearBtn.id = 'clearFavorites';
+                clearBtn.textContent = '🗑️ Clear All Favorites';
+                clearBtn.style.cssText = 'margin:0 auto 20px;display:block;padding:10px 24px;background:#dc2626;color:white;border:none;border-radius:20px;font-size:14px;font-weight:500;cursor:pointer;transition:all 0.2s;';
+                clearBtn.onclick = () => {
+                    if (confirm('Are you sure you want to clear all favorites?')) {
+                        localStorage.removeItem('favorites');
+                        showToast('All favorites cleared');
+                        // 返回主页
+                        document.querySelector('#backToGallery')?.click();
+                    }
+                };
+                const backBtn = document.querySelector('#backToGallery');
+                if (backBtn) {
+                    backBtn.parentElement.insertBefore(clearBtn, backBtn.nextSibling);
+                }
+            }
+        }
+        
+        // Submit comment
+        function submitComment(event, imageId) {
+            event.preventDefault();
+            const form = event.target;
+            const name = form.querySelector('input[type="text"]').value;
+            const email = form.querySelector('input[type="email"]').value;
+            const comment = form.querySelector('textarea').value;
+            
+            // TODO: Send to backend API
+            console.log('Comment submitted:', { imageId, name, email, comment });
+            
+            showToast('💬 Comment submitted! (Demo mode)');
+            form.reset();
+        }
+
+        // Close modal
+        function closeModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            document.getElementById('detailModal').classList.remove('active');
+            document.body.style.overflow = '';
+            
+            // ⭐ 恢复翻牌功能（5秒间隔）
+            if (!flipInterval) {
+                setTimeout(() => {
+                    flipInterval = setInterval(() => {
+                        flipRandomCard();
+                    }, 5000);
+                    console.log('▶️ Flip resumed (modal closed)');
+                }, 1000);
+            }
+        }
+
+        // Show/hide loading
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+        }
+
+        function showEmpty(show) {
+            document.getElementById('empty').style.display = show ? 'block' : 'none';
+        }
+
+        // Toast notification
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => document.body.removeChild(toast), 300);
+            }, 3000);
+        }
+
+        // ===== Dynamic Flip Functionality =====
+        function startAutoFlip() {
+            // Show flip status indicator
+            const flipStatus = document.getElementById('flipStatus');
+            setTimeout(() => {
+                flipStatus.classList.add('active');
+                setTimeout(() => flipStatus.classList.remove('active'), 3000);
+            }, 2000);
+            
+            // Start flip interval after initial load (5秒间隔)
+            setTimeout(() => {
+                flipInterval = setInterval(() => {
+                    flipRandomCard();
+                }, 5000);
+            }, 5000);
+        }
+
+        async function flipRandomCard() {
+            // 完全禁用auto-flip在特殊视图
+            if (document.querySelector('#backToGallery')) {
+                return;
+            }
+            
+            // Only flip cards that are visible in viewport
+            if (visibleCards.size === 0) {
+                return;
+            }
+            
+            const grid = document.getElementById('grid');
+            const visibleArray = Array.from(visibleCards);
+            
+            // Flip 3 cards at once (or less if not enough visible)
+            const numToFlip = Math.min(3, visibleArray.length);
+            const selectedCards = [];
+            
+            // Randomly select cards to flip
+            const shuffled = [...visibleArray].sort(() => Math.random() - 0.5);
+            for (let i = 0; i < numToFlip; i++) {
+                const cardId = shuffled[i];
+                const targetCard = grid.querySelector(`[data-image-id="${cardId}"]`);
+                if (targetCard) {
+                    selectedCards.push(targetCard);
+                }
+            }
+            
+            if (selectedCards.length === 0) {
+                console.log('⚠️ No target cards found');
+                return;
+            }
+            
+            // Show flip status
+            const flipStatus = document.getElementById('flipStatus');
+            flipStatus.classList.add('active');
+            setTimeout(() => flipStatus.classList.remove('active'), 1500);
+            
+            console.log(`🔄 Flipping ${selectedCards.length} visible cards`);
+            
+            // Flip cards with staggered delays for better visual effect
+            selectedCards.forEach((card, index) => {
+                setTimeout(() => {
+                    performFlip(card);
+                }, index * 200); // 200ms delay between each flip
+            });
+        }
+
+        async function performFlip(cardElement) {
+            const imageId = cardElement.dataset.imageId;
+            if (!imageId) return;
+            
+            try {
+                // 直接使用随机图片（简化版本）
+                let newImage;
+                if (allImages.length > 0) {
+                    newImage = allImages[Math.floor(Math.random() * allImages.length)];
+                } else {
+                    console.log('⚠️ No images available for flip');
+                    return;
+                }
+                
+                // Add ripple effect
+                const ripple = document.createElement('div');
+                ripple.className = 'ripple-effect';
+                cardElement.appendChild(ripple);
+                
+                // Add flipping animation
+                cardElement.classList.add('flipping');
+                
+                // Update content at mid-flip
+                setTimeout(() => {
+                    updateCardContent(cardElement, newImage);
+                }, 500);
+                
+                // Remove animation class and ripple
+                setTimeout(() => {
+                    cardElement.classList.remove('flipping');
+                    if (ripple.parentNode) {
+                        ripple.parentNode.removeChild(ripple);
+                    }
+                }, 1000);
+                
+            } catch (err) {
+                console.error('Flip failed:', err);
+                // Fallback on error
+                if (allImages.length > 0) {
+                    const newImage = allImages[Math.floor(Math.random() * allImages.length)];
+                    cardElement.classList.add('flipping');
+                    setTimeout(() => updateCardContent(cardElement, newImage), 400);
+                    setTimeout(() => cardElement.classList.remove('flipping'), 800);
+                }
+            }
+        }
+
+        function updateCardContent(cardElement, newImage) {
+            const artistName = newImage.artist || newImage.title?.split('-')[0] || 'Mandala Art';
+            const spuCode = newImage.spu_code || newImage.collection_handle;
+            const collectionUrl = spuCode ? `/collections/${spuCode}` : '#';
+            const hasProducts = spuCode && collectionsMap.has(spuCode);
+            
+            const imageUrl = newImage.url || newImage.image_url;
+            const thumbUrl = imageUrl + '?x-oss-process=image/resize,w_400,m_lfit/format,webp/quality,q_80';
+            
+            cardElement.dataset.imageId = newImage.id;
+            cardElement.innerHTML = `
+                <div class="flip-indicator">NEW</div>
+                <div class="card-image">
+                    <div class="card-placeholder hidden">🕉️</div>
+                    <img src="${thumbUrl}" 
+                         data-full="${imageUrl}"
+                         alt="${newImage.title || 'Mandala Art'}" 
+                         class="loaded">
+                    <div class="card-overlay">
+                        <span class="artist-name">${artistName}</span>
+                        <a href="${collectionUrl}" 
+                           class="shop-btn ${hasProducts ? '' : 'hidden'}" 
+                           onclick="event.stopPropagation();">
+                            <svg viewBox="0 0 24 24">
+                                <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            `;
+            
+            cardElement.onclick = () => {
+                viewedCards.add(newImage.id);
+                openDetail(newImage);
+            };
+            
+            // Re-observe the updated card
+            if (intersectionObserver) {
+                intersectionObserver.observe(cardElement);
+            }
+        }
+
+        // Infinite scroll
+        window.addEventListener('scroll', () => {
+            if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500) {
+                loadImages();
+            }
+        });
+
+        // Pause flip when page is not visible
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && flipInterval) {
+                clearInterval(flipInterval);
+                flipInterval = null;
+            } else if (!document.hidden && !flipInterval) {
+                startAutoFlip();
+            }
+        });
+
+        // ESC to close modal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+        
+        // Handle image upload
+        async function handleUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            // Show loading toast
+            showToast('📤 Uploading image...');
+            
+            try {
+                const formData = new FormData();
+                formData.append('image', file);
+                formData.append('title', file.name.replace(/\.[^.]+$/, ''));
+                
+                const res = await fetch(`${CONFIG.IMAGES_API}/api/images`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    showToast('✅ Image uploaded successfully!');
+                    
+                    // Reload images
+                    setTimeout(() => {
+                        offset = 0;
+                        document.getElementById('grid').innerHTML = '';
+                        allImages = [];
+                        hasMore = true;
+                        loadImages();
+                    }, 1000);
+                } else {
+                    showToast('❌ Upload failed: ' + (data.error || 'Unknown error'));
+                }
+            } catch (err) {
+                console.error('Upload error:', err);
+                showToast('❌ Upload failed. Please try again.');
+            }
+            
+            // Reset input
+            event.target.value = '';
+        }
+        
+        // Open batch upload modal
+        function openBatchUpload() {
+            document.getElementById('batchUploadModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        // Close batch upload modal
+        function closeBatchUpload() {
+            document.getElementById('batchUploadModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        
+        // Handle batch file selection
+        let batchFiles = [];
+        function handleBatchFiles(files) {
+            batchFiles = Array.from(files);
+            renderBatchFileList();
+        }
+        
+        // Render batch file list
+        function renderBatchFileList() {
+            const list = document.getElementById('batchFileList');
+            list.innerHTML = '';
+            
+            batchFiles.forEach((file, index) => {
+                const item = document.createElement('div');
+                item.style.cssText = 'display:flex;align-items:center;gap:12px;padding:12px;background:white;border-radius:8px;margin-bottom:8px;';
+                item.innerHTML = `
+                    <img src="${URL.createObjectURL(file)}" style="width:60px;height:60px;object-fit:cover;border-radius:6px;">
+                    <div style="flex:1;">
+                        <div style="font-weight:600;font-size:14px;color:var(--text);">${file.name}</div>
+                        <div style="font-size:12px;color:var(--text-light);">${(file.size / 1024).toFixed(1)} KB</div>
+                    </div>
+                    <div id="batch-status-${index}" style="font-size:12px;color:var(--text-light);">Pending</div>
+                `;
+                list.appendChild(item);
+            });
+            
+            document.getElementById('batchUploadBtn').disabled = batchFiles.length === 0;
+        }
+        
+        // ⭐ Download PNG with background removed
+        async function downloadPNG(event, imageId) {
+            event.stopPropagation();
+            
+            const btn = event.currentTarget;
+            const originalHTML = btn.innerHTML;
+            
+            // Show loading state
+            btn.innerHTML = '<svg viewBox="0 0 24 24" style="animation: spin 1s linear infinite;"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"/></svg>';
+            btn.disabled = true;
+            
+            showToast('🎨 Removing background... Please wait');
+            
+            try {
+                const res = await fetch(`${API}/api/images/${imageId}/download-png`, {
+                    method: 'POST'
+                });
+                
+                if (!res.ok) {
+                    const errorData = await res.json();
+                    throw new Error(errorData.error || 'Failed to download PNG');
+                }
+                
+                // Get the PNG blob
+                const blob = await res.blob();
+                
+                // Create download link
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `mandala-${imageId}-nobg.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showToast('✅ PNG downloaded successfully!');
+                
+            } catch (error) {
+                console.error('PNG download error:', error);
+                showToast('❌ Failed to download PNG: ' + error.message);
+            } finally {
+                // Restore button
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            }
+        }
+        
+        // Start batch upload
+        async function startBatchUpload() {
+            if (batchFiles.length === 0) return;
+            
+            document.getElementById('batchUploadBtn').disabled = true;
+            document.getElementById('batchUploadBtn').textContent = 'Uploading...';
+            
+            let success = 0;
+            let failed = 0;
+            
+            for (let i = 0; i < batchFiles.length; i++) {
+                const statusEl = document.getElementById(`batch-status-${i}`);
+                statusEl.textContent = 'Uploading...';
+                statusEl.style.color = '#f57c00';
+                
+                try {
+                    const formData = new FormData();
+                    formData.append('image', batchFiles[i]);
+                    formData.append('title', batchFiles[i].name.replace(/\.[^/.]+$/, ''));
+                    // 添加当前登录用户作为artist
+                    const currentUser = window.customer || window.__SHOPLAZZA__ || {};
+                    const artist = currentUser.name || currentUser.email || currentUser.nickname || 'Anonymous Artist';
+                    formData.append('artist', artist);
+                    
+                    console.log(`📤 上传文件: ${batchFiles[i].name} 到 ${CONFIG.IMAGES_API}/api/images`);
+                    
+                    const res = await fetch(`${CONFIG.IMAGES_API}/api/images`, {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    console.log(`📡 响应状态: ${res.status} ${res.statusText}`);
+                    
+                    if (!res.ok) {
+                        throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+                    }
+                    
+                    const data = await res.json();
+                    console.log('📦 响应数据:', data);
+                    
+                    if (data.success) {
+                        statusEl.textContent = '✅ Success';
+                        statusEl.style.color = '#4caf50';
+                        success++;
+                        
+                        // 保存到localStorage
+                        if (data.data && data.data.id) {
+                            let uploadHistory = JSON.parse(localStorage.getItem('my_uploads') || '[]');
+                            uploadHistory.unshift(String(data.data.id));
+                            uploadHistory = uploadHistory.slice(0, 100);
+                            localStorage.setItem('my_uploads', JSON.stringify(uploadHistory));
+                            console.log('Saved upload ID:', data.data.id);
+                        }
+                    } else {
+                        throw new Error(data.error || 'Upload failed');
+                    }
+                } catch (err) {
+                    console.error(`❌ Upload failed (${batchFiles[i].name}):`, err);
+                    statusEl.textContent = `❌ ${err.message}`;
+                    statusEl.style.color = '#f44336';
+                    failed++;
+                }
+                
+                await new Promise(resolve => setTimeout(resolve, 300));
+            }
+            
+            showToast(`✅ Upload complete! Success: ${success}, Failed: ${failed}`);
+            document.getElementById('batchUploadBtn').textContent = 'Start Upload';
+            
+            if (failed === 0) {
+                setTimeout(() => {
+                    closeBatchUpload();
+                    batchFiles = [];
+                    // Reload images
+                    offset = 0;
+                    document.getElementById('grid').innerHTML = '';
+                    allImages = [];
+                    hasMore = true;
+                    loadImages();
+                }, 2000);
+            } else {
+                // 有失败时，重新启用按钮让用户可以重试
+                document.getElementById('batchUploadBtn').disabled = false;
+            }
+        }
+        
+        // ===== Design as Wish Function（iframe弹窗方式 + postMessage通信）=====
+        function openDesignWish(imageUrl, imageId) {
+            console.log('✨ Design as Wish clicked:', { imageUrl, imageId });
+            
+            // 1. 加入收藏
+            let favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+            if (!favorites.includes(imageId)) {
+                favorites.push(imageId);
+                localStorage.setItem('favorites', JSON.stringify(favorites));
+                showToast('⭐ Added to favorites!');
+            }
+            
+            // 2. iframe弹窗打开Designer
+            const designerUrl = `https://designer.manidala.com/?image=${encodeURIComponent(imageUrl)}&imageId=${imageId}`;
+            
+            // 创建iframe弹窗
+            const modal = document.createElement('div');
+            modal.id = 'designerModal';
+            modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.95);z-index:10000;display:flex;align-items:center;justify-content:center;';
+            
+            const iframe = document.createElement('iframe');
+            iframe.src = designerUrl;
+            iframe.style.cssText = 'width:95%;height:90%;border:none;border-radius:8px;background:white;box-shadow:0 20px 60px rgba(0,0,0,0.5);';
+            iframe.allow = 'fullscreen';
+            
+            const closeBtn = document.createElement('button');
+            closeBtn.textContent = '×';
+            closeBtn.style.cssText = 'position:absolute;top:20px;right:20px;width:48px;height:48px;background:rgba(255,255,255,0.9);border:none;border-radius:50%;font-size:36px;cursor:pointer;color:#333;z-index:10001;box-shadow:0 4px 12px rgba(0,0,0,0.3);transition:all 0.2s;';
+            closeBtn.onmouseover = () => closeBtn.style.background = 'white';
+            closeBtn.onmouseout = () => closeBtn.style.background = 'rgba(255,255,255,0.9)';
+            closeBtn.onclick = () => {
+                document.body.removeChild(modal);
+                document.body.style.overflow = '';
+            };
+            
+            modal.onclick = (e) => {
+                if (e.target === modal) {
+                    document.body.removeChild(modal);
+                    document.body.style.overflow = '';
+                }
+            };
+            
+            modal.appendChild(iframe);
+            modal.appendChild(closeBtn);
+            document.body.appendChild(modal);
+            document.body.style.overflow = 'hidden';
+            
+            console.log('🎨 Designer iframe modal opened');
+        }
+        
+        // 监听来自designer iframe的消息
+        window.addEventListener('message', (event) => {
+            // 安全检查：只接受来自designer.manidala.com的消息
+            if (event.origin !== 'https://designer.manidala.com') return;
+            
+            const message = event.data;
+            console.log('📨 Received message from designer:', message);
+            
+            if (message.type === 'designer_redirect') {
+                // 关闭designer modal
+                const modal = document.getElementById('designerModal');
+                if (modal) {
+                    document.body.removeChild(modal);
+                    document.body.style.overflow = '';
+                }
+                
+                // 在主窗口跳转
+                if (message.url) {
+                    showToast('✅ Product created! Redirecting...');
+                    setTimeout(() => {
+                        window.location.href = message.url;
+                    }, 1000);
+                }
+            }
+        });
+        
+        // Log initialization
+        console.log('✅ Mandala Art Gallery - Shoplazza Edition');
+        console.log('🎨 Features: Waterfall Layout | Auto-Flip | Product Integration | Upload | Batch Upload | Design as Wish');
+    </script>
+</body>
+</html>

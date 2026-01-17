@@ -1,0 +1,25 @@
+# ManiDala Scheduler Worker - 定时任务调度
+name = "manidala-scheduler"
+main = "src/index.js"
+compatibility_date = "2024-07-04"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+WORKER_NAME = "manidala-scheduler"
+ADMIN_WORKER_URL = "https://manidala-admin.soodooi2018.workers.dev"
+SDS_WORKER_URL = "https://manidala-sds.soodooi2018.workers.dev"
+SHOPLAZZA_WORKER_URL = "https://manidala-shoplazza.soodooi2018.workers.dev"
+
+# D1数据库绑定
+[[d1_databases]]
+binding = "DB"
+database_name = "manidala-db"
+database_id = "9aa23fdd-5100-413d-94d7-448c709e5abc"
+
+# Cron Triggers - 定时任务
+[triggers]
+# 每天凌晨 2:00 (UTC) 全量同步
+crons = ["0 2 * * *"]
+
+# 每小时增量同步（可选）
+# crons = ["0 2 * * *", "0 * * * *"]

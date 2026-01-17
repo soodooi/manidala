@@ -1,0 +1,19 @@
+# Wrangler configuration for manidala-recommendation worker
+name = "manidala-recommendation"
+main = "manidala-recommendation.js"
+compatibility_date = "2024-01-01"
+
+# D1 Database binding (推荐系统只需要D1)
+[[d1_databases]]
+binding = "DB"
+database_name = "manidala-db"
+database_id = "9aa23fdd-5100-413d-94d7-448c709e5abc"
+
+# Routes (if using custom domain)
+[[routes]]
+pattern = "rec.manidala.com/*"
+zone_name = "manidala.com"
+
+# Environment variables (optional)
+[vars]
+ENVIRONMENT = "production"

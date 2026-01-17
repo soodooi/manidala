@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ManiDala POD - 艺术灵感画廊</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-main: #f8f9fa;
+      --border-color: #d6d8db;
+      --text-color: #1a1b1f;
+      --accent-color: #60a5fa;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background-color: var(--bg-main); color: var(--text-color); font-family: system-ui, sans-serif; }
+    
+    /* 瀑布流布局 */
+    .waterfall-grid {
+      column-count: 1;
+      column-gap: 16px;
+      padding: 0 20px 20px;
+    }
+    @media (min-width: 640px) { .waterfall-grid { column-count: 2; } }
+    @media (min-width: 960px) { .waterfall-grid { column-count: 3; } }
+    @media (min-width: 1280px) { .waterfall-grid { column-count: 4; } }
+    @media (min-width: 1536px) { .waterfall-grid { column-count: 5; } }
+
+    /* 0.2px超细边框 */
+    .thin-border, .header, .search-box, .gallery-item { position: relative; border: none !important; }
+    .thin-border::after, .header::after, .search-box::after, .gallery-item::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      border: 1px solid var(--border-color);
+      border-radius: inherit;
+      transform: scale(0.2);
+      transform-origin: center center;
+      pointer-events: none;
+    }
+    .thin-border-active::after { border-color: var(--accent-color) !important; }
+    .thin-border-hover:hover::after { border-color: var(--accent-color) !important; }
+
+    /* 画廊卡片 */
+    .gallery-item { break-inside: avoid; margin-bottom: 16px; border-radius: 4px; overflow: hidden; transition: all 0.2s ease; }
+    .gallery-item:hover { box-shadow: 0 2px 8px rgba(96, 165, 250, 0.12); transform: translateY(-1px); }
+    .gallery-item img { width: 100%; display: block; }
+    .gallery-overlay { padding: 10px 12px; background: #fff; }
+    .gallery-title { font-size: 14px; font-weight: 500; line-height: 1.4; }
+    
+    /* 顶部导航 */
+    .header { padding: 16px 20px; border-radius: 0; }
+    .logo { font-size: 20px; font-weight: 700; color: var(--text-color); }
+    .logo span { color: var(--accent-color); }
+
+    /* 搜索栏 */
+    .search-bar { padding: 16px 20px; position: relative; }
+    .search-input {
+      width: 100%;
+      max-width: 600px;
+      padding: 10px 16px 10px 44px;
+      border: none;
+      border-radius: 4px;
+      background: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    .search-btn {
+      padding: 10px 20px;
+      background: var(--accent-color);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .search-btn:hover { opacity: 0.9; }
+    .search-icon {
+      position: absolute;
+      left: 36px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9ca3af;
+    }
+
+    /* 标签筛选 */
+    .tag-bar { padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag-btn {
+      padding: 6px 14px;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-color);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tag-btn.active { background-color: rgba(96, 165, 250, 0.08); color: var(--accent-color); }
+  </style>
+</head>
+<body>
+  <div class="header thin-border" style="background: #fff;">
+    <div class="logo">ManiDala<span>POD</span></div>
+  </div>
+  
+  <div class="search-bar thin-border" style="background: #fff;">
+    <div style="position: relative; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+      <svg class="search-icon w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+      <input type="text" class="search-input thin-border" placeholder="搜索艺术品、风格、颜色..." id="searchInput">
+      <button class="search-btn thin-border" onclick="doSearch()">搜索</button>
+    </div>
+  </div>
+
+  <div class="tag-bar">
+    <button class="tag-btn active thin-border thin-border-active" onclick="filterTag(this, '')">全部</button>
+    <button class="tag-btn thin-border" onclick="filterTag(this, 'mandala')">曼陀罗</button>
+    <button class="tag-btn thin-border" onclick="filterTag(this, 'geometric')">几何</button>
+    <button class="tag-btn thin-border" onclick="filterTag(this, 'abstract')">抽象</button>
+    <button class="tag-btn thin-border" onclick="filterTag(this, 'nature')">自然</button>
+    <button class="tag-btn thin-border" onclick="filterTag(this, 'colorful')">彩色</button>
+    <button class="tag-btn thin-border" onclick="filterTag(this, 'minimal')">简约</button>
+    <button class="tag-btn thin-border" onclick="filterTag(this, 'anime')">动漫</button>
+  </div>
+
+  <div class="waterfall-grid" id="galleryGrid">
+    <!-- 画廊卡片由JS动态生成 -->
+  </div>
+
+  <div style="text-align: center; padding: 40px 20px;" id="loadMoreDiv">
+    <button class="search-btn thin-border" style="padding: 12px 32px;" onclick="loadMore()">加载更多</button>
+  </div>
+
+  <script>
+    // 图片数据
+    const images = [
+      { id: 1, title: '曼陀罗几何图形', tags: ['mandala', 'geometric', 'colorful'], url: 'https://picsum.photos/seed/img1/500/680' },
+      { id: 2, title: '蓝色渐变抽象', tags: ['abstract', 'minimal', 'colorful'], url: 'https://picsum.photos/seed/img2/500/520' },
+      { id: 3, title: '自然植物纹理', tags: ['nature', 'abstract'], url: 'https://picsum.photos/seed/img3/500/700' },
+      { id: 4, title: '粉色系樱花', tags: ['nature', 'colorful'], url: 'https://picsum.photos/seed/img4/500/460' },
+      { id: 5, title: '黑白线条艺术', tags: ['geometric', 'minimal', 'black-white'], url: 'https://picsum.photos/seed/img5/500/580' },
+      { id: 6, title: '日落风景画', tags: ['nature', 'colorful'], url: 'https://picsum.photos/seed/img6/500/650' },
+      { id: 7, title: '星空宇宙', tags: ['abstract', 'colorful'], url: 'https://picsum.photos/seed/img7/500/620' },
+      { id: 8, title: '水彩花卉', tags: ['nature', 'colorful', 'abstract'], url: 'https://picsum.photos/seed/img8/500/550' },
+      { id: 9, title: '极简线条', tags: ['minimal', 'geometric'], url: 'https://picsum.photos/seed/img9/500/750' },
+      { id: 10, title: '热带植物', tags: ['nature', 'colorful'], url: 'https://picsum.photos/seed/img10/500/480' },
+      { id: 11, title: '赛博朋克城市', tags: ['abstract', 'colorful'], url: 'https://picsum.photos/seed/img11/500/600' },
+      { id: 12, title: '水墨画风格', tags: ['minimal', 'nature', 'black-white'], url: 'https://picsum.photos/seed/img12/500/640' },
+      { id: 13, title: '几何拼接', tags: ['geometric', 'minimal'], url: 'https://picsum.photos/seed/img13/500/580' },
+      { id: 14, title: '梦幻独角兽', tags: ['anime', 'colorful'], url: 'https://picsum.photos/seed/img14/500/720' },
+      { id: 15, title: '复古花纹', tags: ['geometric', 'colorful'], url: 'https://picsum.photos/seed/img15/500/560' },
+      { id: 16, title: '海浪纹理', tags: ['nature', 'abstract'], url: 'https://picsum.photos/seed/img16/500/680' }
+    ];
+
+    let displayedCount = 8;
+
+    // 渲染图片
+    function renderImages(filterTag = '', searchTerm = '') {
+      const grid = document.getElementById('galleryGrid');
+      let filtered = images;
+
+      if (filterTag) {
+        filtered = filtered.filter(img => img.tags.includes(filterTag));
+      }
+
+      if (searchTerm) {
+        const term = searchTerm.toLowerCase();
+        filtered = filtered.filter(img => img.title.toLowerCase().includes(term) || img.tags.some(t => t.includes(term)));
+      }
+
+      const display = filtered.slice(0, displayedCount);
+      grid.innerHTML = display.map(img => `
+        <div class="gallery-item thin-border thin-border-hover" style="background: #fff; cursor: pointer;" onclick="alert('图片ID: ${img.id}')">
+          <img src="${img.url}" alt="${img.title}">
+          <div class="gallery-overlay">
+            <div class="gallery-title">${img.title}</div>
+          </div>
+        </div>
+      `).join('');
+
+      // 隐藏加载更多按钮
+      document.getElementById('loadMoreDiv').style.display = displayedCount >= filtered.length ? 'none' : 'block';
+    }
+
+    // 标签筛选
+    function filterTag(btn, tag) {
+      document.querySelectorAll('.tag-btn').forEach(b => {
+        b.classList.remove('active', 'thin-border-active');
+      });
+      btn.classList.add('active', 'thin-border-active');
+      displayedCount = 8;
+      renderImages(tag, document.getElementById('searchInput').value);
+    }
+
+    // 搜索
+    function doSearch() {
+      displayedCount = 8;
+      renderImages(document.querySelector('.tag-btn.active')?.textContent === '全部' ? '' : '', document.getElementById('searchInput').value);
+    }
+
+    // 加载更多
+    function loadMore() {
+      displayedCount += 8;
+      const activeTag = document.querySelector('.tag-btn.active');
+      const tag = activeTag && !activeTag.textContent.includes('全部') ? activeTag.textContent : '';
+      renderImages(tag, document.getElementById('searchInput').value);
+    }
+
+    // 初始化
+    renderImages();
+  </script>
+</body>
+</html>

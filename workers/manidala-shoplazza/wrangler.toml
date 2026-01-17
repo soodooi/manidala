@@ -1,0 +1,16 @@
+# ManiDala Shoplazza Worker - 成品管理
+name = "manidala-shoplazza"
+main = "src/index.js"
+compatibility_date = "2024-07-04"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+WORKER_NAME = "manidala-shoplazza"
+SHOPLAZZA_SHOP_NAME = "manidala"
+# SHOPLAZZA_ACCESS_TOKEN 需要通过 Cloudflare Secrets 配置
+
+# D1数据库绑定
+[[d1_databases]]
+binding = "DB"
+database_name = "manidala-db"
+database_id = "9aa23fdd-5100-413d-94d7-448c709e5abc"

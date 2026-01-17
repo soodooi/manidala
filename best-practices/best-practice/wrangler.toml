@@ -1,0 +1,5 @@
+# SDS 同步 Best Practice Worker
+# 完整的 SDS API 集成示例，包含测试页面
+name = "sds-sync-best-practice"
+main = "sds-sync-worker.js"
+compatibility_date = "2024-07-04"

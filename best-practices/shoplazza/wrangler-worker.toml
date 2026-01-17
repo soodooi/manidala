@@ -1,0 +1,16 @@
+name = "shoplazza-best-practice"
+main = "worker.js"
+compatibility_date = "2024-07-04"
+
+[vars]
+WORKER_NAME = "shoplazza-best-practice"
+
+# D1 数据库绑定
+[[d1_databases]]
+binding = "DB"
+database_name = "manidala-db"
+database_id = "9aa23fdd-5100-413d-94d7-448c709e5abc"
+
+# 环境变量通过 wrangler secret 配置:
+# npx wrangler secret put SHOPLAZZA_SHOP_NAME
+# npx wrangler secret put SHOPLAZZA_ACCESS_TOKEN

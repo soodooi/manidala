@@ -7,6 +7,15 @@ compatibility_flags = ["nodejs_compat"]
 # 环境变量
 [vars]
 WORKER_NAME = "manidala-admin"
+SDS_APP_ID = "d6397q2ctpqz4k8eqdp8d8y48uo0dmxn"
+SDS_MERCHANT_NO = "Pandagooo"
+SDS_API_BASE = "https://merchantapi.sdspod.com"
+# SDS_APP_SECRET 需要通过 Cloudflare Secrets 配置，不要在这里明文存储
+
+# Shoplazza 配置
+SHOPLAZZA_SHOP_NAME = "manidala"
+# SHOPLAZZA_ACCESS_TOKEN 需要通过 Cloudflare Secrets 配置:
+# npx wrangler secret put SHOPLAZZA_ACCESS_TOKEN --name manidala-admin
 
 # D1数据库绑定
 [[d1_databases]]
@@ -25,6 +34,5 @@ binding = "VECTORIZE"
 index_name = "manidala-image-index"
 
 # AI模型绑定
-[[ai_models]]
+[ai]
 binding = "AI"
-model_name = "@cf/meta/clip-vit-base-patch32"

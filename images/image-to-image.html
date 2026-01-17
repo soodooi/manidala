@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 图生图 - ManiDala POD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .loading { animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .preset-btn { transition: all 0.2s; }
+    .preset-btn.active { ring: 2px; transform: scale(1.05); }
+    .drop-zone { border: 2px dashed #6366f1; transition: all 0.3s; }
+    .drop-zone.dragover { border-color: #a855f7; background: rgba(168, 85, 247, 0.1); }
+    .result-image { max-height: 500px; object-fit: contain; }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-purple-900 via-indigo-900 to-blue-900 min-h-screen text-white">
+  <div class="container mx-auto px-4 py-8 max-w-6xl">
+    <!-- Header -->
+    <div class="text-center mb-8">
+      <a href="index.html" class="text-gray-400 hover:text-white text-sm mb-4 inline-block">← 返回图片系统</a>
+      <h1 class="text-4xl font-bold mb-2">🎨 AI 图生图</h1>
+      <p class="text-gray-400">基于 Cloudflare Workers AI - 真正的图像风格转换</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- 左侧：输入区域 -->
+      <div class="space-y-6">
+        <!-- 参考图片上传 -->
+        <div class="bg-gray-800 rounded-xl p-6">
+          <h2 class="text-xl font-bold mb-4">📷 参考图片 (可选)</h2>
+          
+          <!-- 上传方式切换 -->
+          <div class="flex gap-2 mb-4">
+            <button onclick="switchInputMode('upload')" id="mode-upload" class="px-4 py-2 bg-purple-600 rounded-lg text-sm">上传图片</button>
+            <button onclick="switchInputMode('url')" id="mode-url" class="px-4 py-2 bg-gray-700 rounded-lg text-sm">图片URL</button>
+          </div>
+          
+          <!-- 上传模式 -->
+          <div id="upload-mode">
+            <div id="drop-zone" class="drop-zone rounded-lg p-8 text-center cursor-pointer">
+              <div id="preview-container" class="hidden">
+                <img id="preview-image" class="max-h-48 mx-auto rounded-lg mb-2" />
+                <button onclick="clearImage()" class="text-sm text-red-400 hover:text-red-300">✕ 清除</button>
+              </div>
+              <div id="upload-prompt">
+                <div class="text-4xl mb-2">☁️</div>
+                <p class="text-gray-400">拖拽图片到这里，或点击选择</p>
+                <p class="text-sm text-gray-500 mt-1">支持 JPG, PNG, WebP</p>
+              </div>
+              <input type="file" id="file-input" accept="image/*" class="hidden" />
+            </div>
+          </div>
+          
+          <!-- URL模式 -->
+          <div id="url-mode" class="hidden">
+            <input type="text" id="image-url" placeholder="输入图片URL，如: https://example.com/image.jpg" 
+              class="w-full px-4 py-3 bg-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 mb-2"/>
+            <button onclick="previewUrl()" class="px-4 py-2 bg-gray-600 hover:bg-gray-500 rounded-lg text-sm">预览</button>
+            <div id="url-preview" class="mt-4 hidden">
+              <img id="url-preview-image" class="max-h-48 mx-auto rounded-lg" />
+            </div>
+          </div>
+          
+          <p class="text-xs text-gray-500 mt-4">💡 不上传图片 = 纯文生图模式</p>
+        </div>
+
+        <!-- 风格预设 -->
+        <div class="bg-gray-800 rounded-xl p-6">
+          <h2 class="text-xl font-bold mb-4">🎭 风格预设</h2>
+          <div id="style-presets" class="grid grid-cols-5 gap-2"></div>
+        </div>
+
+        <!-- 颜色预设 -->
+        <div class="bg-gray-800 rounded-xl p-6">
+          <h2 class="text-xl font-bold mb-4">🌈 颜色预设</h2>
+          <div id="color-presets" class="grid grid-cols-5 gap-2"></div>
+        </div>
+
+        <!-- 情绪预设 -->
+        <div class="bg-gray-800 rounded-xl p-6">
+          <h2 class="text-xl font-bold mb-4">✨ 情绪氛围</h2>
+          <div id="mood-presets" class="grid grid-cols-4 gap-2"></div>
+        </div>
+
+        <!-- 产品类型 -->
+        <div class="bg-gray-800 rounded-xl p-6">
+          <h2 class="text-xl font-bold mb-4">📦 产品类型</h2>
+          <div id="product-presets" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- 自定义提示词 -->
+        <div class="bg-gray-800 rounded-xl p-6">
+          <h2 class="text-xl font-bold mb-4">✏️ 自定义提示词 (可选)</h2>
+          <textarea id="custom-prompt" rows="3" placeholder="输入额外的描述，如: 添加金色边框, 更加梦幻..." 
+            class="w-full px-4 py-3 bg-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+        </div>
+
+        <!-- 转换强度 -->
+        <div class="bg-gray-800 rounded-xl p-6">
+          <h2 class="text-xl font-bold mb-4">⚡ 转换强度</h2>
+          <input type="range" id="strength" min="0.2" max="0.9" step="0.05" value="0.65" class="w-full"/>
+          <div class="flex justify-between text-sm text-gray-400 mt-2">
+            <span>0.2 保留原图</span>
+            <span id="strength-val" class="text-purple-400 font-bold">0.65</span>
+            <span>大幅改变 0.9</span>
+          </div>
+          <p class="text-xs text-yellow-400 mt-2">💡 0.5-0.7 效果最佳，既有变化又保留原图特征</p>
+        </div>
+
+        <!-- 生成按钮 -->
+        <button onclick="generateImage()" id="generate-btn" 
+          class="w-full py-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-xl font-bold text-lg transition transform hover:scale-[1.02]">
+          🚀 开始生成
+        </button>
+      </div>
+
+      <!-- 右侧：结果区域 -->
+      <div class="space-y-6">
+        <!-- 生成结果 -->
+        <div class="bg-gray-800 rounded-xl p-6 min-h-[400px]">
+          <h2 class="text-xl font-bold mb-4">🖼️ 生成结果</h2>
+          <div id="result-container" class="text-center">
+            <div id="result-placeholder" class="text-gray-500 py-20">
+              <div class="text-6xl mb-4">🎨</div>
+              <p>选择预设或上传图片后点击生成</p>
+            </div>
+            <div id="result-loading" class="hidden py-20">
+              <div class="text-6xl mb-4 loading">⏳</div>
+              <p class="text-purple-400">AI 正在创作中...</p>
+              <p class="text-sm text-gray-500 mt-2">预计需要 10-30 秒</p>
+            </div>
+            <div id="result-image-container" class="hidden">
+              <img id="result-image" class="result-image mx-auto rounded-lg shadow-2xl" />
+              <div class="mt-4 flex justify-center gap-4">
+                <button onclick="downloadImage()" class="px-6 py-2 bg-green-600 hover:bg-green-700 rounded-lg">
+                  💾 下载图片
+                </button>
+                <button onclick="regenerate()" class="px-6 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg">
+                  🔄 重新生成
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 生成信息 -->
+        <div id="generation-info" class="bg-gray-800 rounded-xl p-6 hidden">
+          <h2 class="text-xl font-bold mb-4">📊 生成信息</h2>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between">
+              <span class="text-gray-400">生成方式:</span>
+              <span id="info-method" class="text-purple-400">-</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-400">使用模型:</span>
+              <span id="info-source" class="text-blue-400">-</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-400">参考图片:</span>
+              <span id="info-reference" class="text-green-400">-</span>
+            </div>
+            <div class="mt-4">
+              <span class="text-gray-400">最终提示词:</span>
+              <p id="info-prompt" class="mt-1 text-xs text-gray-500 bg-gray-700 p-2 rounded max-h-24 overflow-y-auto"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 历史记录 -->
+        <div class="bg-gray-800 rounded-xl p-6">
+          <h2 class="text-xl font-bold mb-4">📜 历史记录</h2>
+          <div id="history-container" class="grid grid-cols-4 gap-2 max-h-48 overflow-y-auto">
+            <p class="text-gray-500 text-sm col-span-4 text-center py-4">暂无历史记录</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 使用提示 -->
+    <div class="mt-8 bg-blue-900/50 rounded-lg p-4 text-sm">
+      <h4 class="font-semibold mb-2">💡 使用提示</h4>
+      <ul class="list-disc list-inside text-gray-300 space-y-1">
+        <li><strong>图生图模式:</strong> 上传参考图片 + 选择预设 = 基于原图风格转换</li>
+        <li><strong>文生图模式:</strong> 只选择预设不上传图片 = 纯 AI 创作</li>
+        <li><strong>转换强度:</strong> 0.2-0.4 保留原图特征，0.5+ 大幅改变风格</li>
+        <li><strong>推荐设置:</strong> 想保留原图结构用 0.3，想改变风格用 0.5-0.6</li>
+        <li><strong>POD 优化:</strong> 所有生成图片自动优化为 300 DPI 印刷质量</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'https://manidala-image.soodooi2018.workers.dev';
+    
+    // 状态管理
+    let selectedFile = null;
+    let selectedUrl = '';
+    let inputMode = 'upload';
+    let selectedPresets = { style: '', color: '', mood: '', product: '' };
+    let presets = null;
+    let history = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await loadPresets();
+      setupDropZone();
+      setupStrengthSlider();
+    });
+
+    function switchInputMode(mode) {
+      inputMode = mode;
+      document.getElementById('upload-mode').classList.toggle('hidden', mode !== 'upload');
+      document.getElementById('url-mode').classList.toggle('hidden', mode !== 'url');
+      document.getElementById('mode-upload').classList.toggle('bg-purple-600', mode === 'upload');
+      document.getElementById('mode-upload').classList.toggle('bg-gray-700', mode !== 'upload');
+      document.getElementById('mode-url').classList.toggle('bg-purple-600', mode === 'url');
+      document.getElementById('mode-url').classList.toggle('bg-gray-700', mode !== 'url');
+      if (mode === 'upload') {
+        selectedUrl = '';
+        document.getElementById('image-url').value = '';
+        document.getElementById('url-preview').classList.add('hidden');
+      } else {
+        clearImage();
+      }
+    }
+
+    function previewUrl() {
+      const url = document.getElementById('image-url').value.trim();
+      if (!url) { alert('请输入图片URL'); return; }
+      selectedUrl = url;
+      document.getElementById('url-preview-image').src = url;
+      document.getElementById('url-preview').classList.remove('hidden');
+    }
+
+    async function loadPresets() {
+      try {
+        const response = await fetch(`${API_BASE}/api/images/presets`);
+        const data = await response.json();
+        if (data.code === 200) { presets = data.data; renderPresets(); }
+      } catch (err) {
+        console.error('Failed to load presets:', err);
+        presets = getDefaultPresets();
+        renderPresets();
+      }
+    }
+
+    function getDefaultPresets() {
+      return {
+        styles: [
+          { key: 'mandala', en: 'Mandala' }, { key: 'geometric', en: 'Geometric' },
+          { key: 'watercolor', en: 'Watercolor' }, { key: 'minimalist', en: 'Minimalist' },
+          { key: 'vintage', en: 'Vintage' }, { key: 'boho', en: 'Bohemian' },
+          { key: 'abstract', en: 'Abstract' }, { key: 'floral', en: 'Floral' },
+          { key: 'tribal', en: 'Tribal' }, { key: 'psychedelic', en: 'Psychedelic' }
+        ],
+        colors: [
+          { key: 'vibrant', en: 'Vibrant' }, { key: 'pastel', en: 'Pastel' },
+          { key: 'monochrome', en: 'Monochrome' }, { key: 'earth', en: 'Earth Tones' },
+          { key: 'neon', en: 'Neon' }, { key: 'gold', en: 'Gold & Black' },
+          { key: 'rainbow', en: 'Rainbow' }, { key: 'sunset', en: 'Sunset' },
+          { key: 'ocean', en: 'Ocean' }, { key: 'forest', en: 'Forest' }
+        ],
+        moods: [
+          { key: 'peaceful', en: 'Peaceful' }, { key: 'energetic', en: 'Energetic' },
+          { key: 'dreamy', en: 'Dreamy' }, { key: 'mysterious', en: 'Mysterious' },
+          { key: 'joyful', en: 'Joyful' }, { key: 'spiritual', en: 'Spiritual' },
+          { key: 'romantic', en: 'Romantic' }, { key: 'elegant', en: 'Elegant' }
+        ],
+        products: [
+          { key: 'tshirt', en: 'T-Shirt' }, { key: 'poster', en: 'Poster' },
+          { key: 'mug', en: 'Mug' }, { key: 'phonecase', en: 'Phone Case' },
+          { key: 'pillow', en: 'Pillow' }, { key: 'totebag', en: 'Tote Bag' }
+        ]
+      };
+    }
+
+    function renderPresets() {
+      renderPresetGroup('style-presets', presets.styles, 'style', 'purple');
+      renderPresetGroup('color-presets', presets.colors, 'color', 'blue');
+      renderPresetGroup('mood-presets', presets.moods, 'mood', 'pink');
+      renderPresetGroup('product-presets', presets.products, 'product', 'green');
+    }
+
+    function renderPresetGroup(containerId, items, type, color) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = items.map(item => `
+        <button onclick="togglePreset('${type}', '${item.key}')" 
+          id="preset-${type}-${item.key}"
+          class="preset-btn px-3 py-2 bg-gray-700 hover:bg-${color}-600 rounded-lg text-sm transition">
+          ${item.en}
+        </button>
+      `).join('');
+    }
+
+    function togglePreset(type, key) {
+      const btn = document.getElementById(`preset-${type}-${key}`);
+      const colors = { style: 'purple', color: 'blue', mood: 'pink', product: 'green' };
+      document.querySelectorAll(`[id^="preset-${type}-"]`).forEach(b => {
+        b.classList.remove(`bg-${colors[type]}-600`, 'ring-2', 'ring-white');
+        b.classList.add('bg-gray-700');
+      });
+      if (selectedPresets[type] === key) {
+        selectedPresets[type] = '';
+      } else {
+        selectedPresets[type] = key;
+        btn.classList.remove('bg-gray-700');
+        btn.classList.add(`bg-${colors[type]}-600`, 'ring-2', 'ring-white');
+      }
+    }
+
+    function setupDropZone() {
+      const dropZone = document.getElementById('drop-zone');
+      const fileInput = document.getElementById('file-input');
+      dropZone.addEventListener('click', () => fileInput.click());
+      dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault(); dropZone.classList.remove('dragover');
+        const file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith('image/')) handleFile(file);
+      });
+      fileInput.addEventListener('change', (e) => { if (e.target.files[0]) handleFile(e.target.files[0]); });
+    }
+
+    function handleFile(file) {
+      selectedFile = file;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById('preview-image').src = e.target.result;
+        document.getElementById('preview-container').classList.remove('hidden');
+        document.getElementById('upload-prompt').classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearImage() {
+      selectedFile = null;
+      document.getElementById('preview-container').classList.add('hidden');
+      document.getElementById('upload-prompt').classList.remove('hidden');
+      document.getElementById('file-input').value = '';
+    }
+
+    function setupStrengthSlider() {
+      const slider = document.getElementById('strength');
+      const val = document.getElementById('strength-val');
+      slider.addEventListener('input', () => val.textContent = slider.value);
+    }
+
+    async function generateImage() {
+      const customPrompt = document.getElementById('custom-prompt').value.trim();
+      const strength = document.getElementById('strength').value;
+      if (!selectedPresets.style && !selectedPresets.color && !selectedPresets.mood && !customPrompt) {
+        alert('请至少选择一个预设或输入自定义提示词'); return;
+      }
+      const btn = document.getElementById('generate-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loading">⏳ 生成中...</span>';
+      showLoading();
+
+      const formData = new FormData();
+      if (inputMode === 'upload' && selectedFile) formData.append('reference_image', selectedFile);
+      else if (inputMode === 'url' && selectedUrl) formData.append('reference_url', selectedUrl);
+      if (customPrompt) formData.append('prompt', customPrompt);
+      if (selectedPresets.style) formData.append('style', selectedPresets.style);
+      if (selectedPresets.color) formData.append('color', selectedPresets.color);
+      if (selectedPresets.mood) formData.append('mood', selectedPresets.mood);
+      if (selectedPresets.product) formData.append('product', selectedPresets.product);
+      formData.append('strength', strength);
+
+      try {
+        const response = await fetch(`${API_BASE}/api/images/generate`, { method: 'POST', body: formData });
+        const data = await response.json();
+        if (data.code === 200 && data.data.image) {
+          showResult(data.data);
+          addToHistory(data.data.image);
+        } else {
+          alert(`生成失败: ${data.error || data.msg || '未知错误'}\n\n提示: ${data.hint || '请尝试更换预设或简化提示词'}`);
+          showPlaceholder();
+        }
+      } catch (err) {
+        alert(`请求失败: ${err.message}`);
+        showPlaceholder();
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '🚀 开始生成';
+      }
+    }
+
+    function showLoading() {
+      document.getElementById('result-placeholder').classList.add('hidden');
+      document.getElementById('result-loading').classList.remove('hidden');
+      document.getElementById('result-image-container').classList.add('hidden');
+      document.getElementById('generation-info').classList.add('hidden');
+    }
+
+    function showPlaceholder() {
+      document.getElementById('result-placeholder').classList.remove('hidden');
+      document.getElementById('result-loading').classList.add('hidden');
+      document.getElementById('result-image-container').classList.add('hidden');
+    }
+
+    function showResult(data) {
+      document.getElementById('result-placeholder').classList.add('hidden');
+      document.getElementById('result-loading').classList.add('hidden');
+      document.getElementById('result-image-container').classList.remove('hidden');
+      document.getElementById('result-image').src = data.image;
+      document.getElementById('generation-info').classList.remove('hidden');
+      document.getElementById('info-method').textContent = data.method || '-';
+      document.getElementById('info-source').textContent = data.source || '-';
+      document.getElementById('info-reference').textContent = data.has_reference ? `是 (${Math.round(data.reference_size/1024)}KB)` : '否';
+      document.getElementById('info-prompt').textContent = data.prompt || '-';
+    }
+
+    function addToHistory(imageData) {
+      history.unshift(imageData);
+      if (history.length > 8) history.pop();
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('history-container');
+      if (history.length === 0) {
+        container.innerHTML = '<p class="text-gray-500 text-sm col-span-4 text-center py-4">暂无历史记录</p>';
+        return;
+      }
+      container.innerHTML = history.map((img, i) => `
+        <img src="${img}" onclick="document.getElementById('result-image').src='${img}'" 
+          class="w-full h-16 object-cover rounded cursor-pointer hover:ring-2 hover:ring-purple-500" />
+      `).join('');
+    }
+
+    function downloadImage() {
+      const img = document.getElementById('result-image');
+      const link = document.createElement('a');
+      link.download = `manidala-${Date.now()}.png`;
+      link.href = img.src;
+      link.click();
+    }
+
+    function regenerate() { generateImage(); }
+  </script>
+</body>
+</html>

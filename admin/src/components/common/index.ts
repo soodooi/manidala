@@ -3,3 +3,8 @@ export { default as BasePagination } from './BasePagination.vue';
 export { default as BaseModal } from './BaseModal.vue';
 export { default as BaseChart } from './BaseChart.vue';
 export { default as Icon } from './Icon.vue';
+export { default as PinterestGrid } from './PinterestGrid.vue';
+export { default as ImageSearch } from './ImageSearch.vue';
+export { default as ApiStatusIndicator } from './ApiStatusIndicator.vue';
+export { default as StateContainer } from './StateContainer.vue';
+export { default as DataTable } from './DataTable.vue';

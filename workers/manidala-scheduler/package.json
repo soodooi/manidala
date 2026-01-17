@@ -1,0 +1,10 @@
+{
+  "name": "manidala-scheduler",
+  "version": "1.0.0",
+  "description": "ManiDala Scheduler Worker - 定时任务调度器",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "tail": "wrangler tail"
+  }
+}

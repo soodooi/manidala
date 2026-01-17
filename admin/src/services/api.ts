@@ -1,10 +1,22 @@
 import axios, { type AxiosInstance, type AxiosError } from 'axios';
-import type { ApiResponse, ApiError } from '@/types/api';
-import router from '@/router';
+
+// 从环境变量获取配置，同步操作需要更长超时
+const API_TIMEOUT = parseInt(import.meta.env.VITE_API_TIMEOUT || '30000');
+const SYNC_TIMEOUT = 120000; // 同步操作 2 分钟超时
 
 const api: AxiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
-  timeout: 30000,
+  timeout: API_TIMEOUT,
+  headers: {
+    'Content-Type': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
+  },
+});
+
+// 创建同步专用实例（更长超时）
+export const syncApi: AxiosInstance = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL,
+  timeout: SYNC_TIMEOUT,
   headers: {
     'Content-Type': 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
@@ -25,28 +37,49 @@ api.interceptors.request.use(
   }
 );
 
+syncApi.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error: AxiosError) => {
+    return Promise.reject(error);
+  }
+);
+
 // 响应拦截器
 api.interceptors.response.use(
   (response) => {
-    return response.data as unknown as ApiResponse<unknown>;
+    // 直接返回响应数据，不做转换
+    return response.data;
   },
-  (error: AxiosError<ApiError>) => {
+  (error: AxiosError) => {
     const status = error.response?.status;
-    const data = error.response?.data;
 
     if (status === 401) {
       localStorage.removeItem('token');
-      router.push('/login');
+      window.location.href = '/login';
     }
 
-    const errorMessage = data?.message || error.message || '系统错误';
+    const errorMessage = (error.response?.data as any)?.message || error.message || '系统错误';
     console.error('API Error:', errorMessage);
 
     return Promise.reject({
       code: status,
       message: errorMessage,
-      errors: data?.errors,
     });
+  }
+);
+
+syncApi.interceptors.response.use(
+  (response) => response.data,
+  (error: AxiosError) => {
+    const errorMessage = (error.response?.data as any)?.message || error.message || '同步超时';
+    console.error('Sync API Error:', errorMessage);
+    return Promise.reject({ code: error.response?.status, message: errorMessage });
   }
 );
 

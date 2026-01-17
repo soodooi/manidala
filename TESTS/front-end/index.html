@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ManiDala - 极简定制平台</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #2A3B4C;
+            --bg-main: #F5F5F5;
+            --bg-card: #FFFFFF;
+            --border: #E0E0E0;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --text-hint: #999999;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        /* 导航栏 */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 64px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+            transition: height 0.3s;
+        }
+        
+        .nav.scrolled {
+            height: 56px;
+        }
+        
+        .nav-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            height: 100%;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+            text-decoration: none;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            list-style: none;
+        }
+        
+        .nav-links a {
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+        
+        .search-box {
+            width: 320px;
+            height: 40px;
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 2px;
+            padding: 0 16px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        
+        .search-box:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        /* 轮播图 */
+        .hero {
+            margin-top: 64px;
+            height: 600px;
+            background: var(--bg-card);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-slide {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .hero-content {
+            text-align: center;
+            color: var(--text-primary);
+        }
+        
+        .hero-title {
+            font-size: 48px;
+            font-weight: 600;
+            line-height: 1.2;
+            margin-bottom: 16px;
+        }
+        
+        .hero-subtitle {
+            font-size: 18px;
+            font-weight: 300;
+            color: var(--text-secondary);
+        }
+        
+        /* 分类网格 */
+        .categories {
+            max-width: 1440px;
+            margin: 64px auto;
+            padding: 0 24px;
+        }
+        
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 32px;
+            text-align: center;
+        }
+        
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        
+        @media (max-width: 768px) {
+            .category-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .category-card {
+            background: var(--bg-card);
+            aspect-ratio: 4/3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-size: 18px;
+            font-weight: 600;
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+        
+        .category-card:hover {
+            transform: scale(0.98);
+        }
+        
+        /* 产品网格 */
+        .products {
+            max-width: 1440px;
+            margin: 64px auto;
+            padding: 0 24px;
+        }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+        
+        @media (max-width: 1200px) {
+            .product-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        .product-card {
+            background: var(--bg-card);
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: border 0.2s;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+        
+        .product-card:hover {
+            border-color: var(--primary);
+        }
+        
+        .product-image {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .product-info {
+            padding: 16px;
+        }
+        
+        .product-name {
+            font-size: 14px;
+            font-weight: 400;
+            margin-bottom: 8px;
+        }
+        
+        .product-price {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        /* 按钮 */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 400;
+            border: 1px solid var(--primary);
+            background: transparent;
+            color: var(--primary);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: scale(0.98);
+        }
+        
+        /* Footer */
+        .footer {
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+            padding: 32px 24px;
+            margin-top: 96px;
+        }
+        
+        .footer-container {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .footer-text {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        /* 加载状态 */
+        .skeleton {
+            background: linear-gradient(90deg, #E0E0E0 25%, #F5F5F5 50%, #E0E0E0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 64px 0;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="nav" id="nav">
+        <div class="nav-container">
+            <a href="/" class="logo">ManiDala</a>
+            
+            <ul class="nav-links">
+                <li><a href="/">首页</a></li>
+                <li><a href="/designer">定制</a></li>
+                <li><a href="/orders">订单</a></li>
+            </ul>
+            
+            <input type="text" class="search-box" placeholder="搜索产品..." id="searchInput">
+        </div>
+    </nav>
+    
+    <!-- 轮播图 -->
+    <section class="hero">
+        <div class="hero-slide" style="background: linear-gradient(135deg, #F5F5F5 0%, #E0E0E0 100%);">
+            <div class="hero-content">
+                <h1 class="hero-title">极简定制</h1>
+                <p class="hero-subtitle">少即是多 · 专注品质</p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 分类 -->
+    <section class="categories">
+        <h2 class="section-title">产品分类</h2>
+        <div class="category-grid">
+            <a href="#" class="category-card" onclick="filterByCategory('家居'); return false;">
+                <span>家居</span>
+            </a>
+            <a href="#" class="category-card" onclick="filterByCategory('服饰'); return false;">
+                <span>服饰</span>
+            </a>
+            <a href="#" class="category-card" onclick="filterByCategory('文具'); return false;">
+                <span>文具</span>
+            </a>
+        </div>
+    </section>
+    
+    <!-- 产品列表 -->
+    <section class="products">
+        <h2 class="section-title">精选产品</h2>
+        <div id="productGrid" class="product-grid">
+            <!-- 产品卡片将通过 JS 渲染 -->
+        </div>
+        <div id="loading" class="loading" style="display: none;">加载中...</div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-text">© 2026 ManiDala</div>
+            <div class="footer-text">联系方式: hello@manidala.com</div>
+        </div>
+    </footer>
+    
+    <script>
+        const API_BASE = 'https://manidala-admin.soodooi2018.workers.dev';
+        let allProducts = [];
+        let currentCategory = null;
+        
+        // 导航栏滚动效果
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('nav');
+            if (window.scrollY > 0) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+        
+        // 加载产品
+        async function loadProducts() {
+            const grid = document.getElementById('productGrid');
+            const loading = document.getElementById('loading');
+            
+            loading.style.display = 'block';
+            grid.innerHTML = '';
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/v1/products?limit=100`);
+                const data = await response.json();
+                
+                if (data.code === 200 && data.data) {
+                    allProducts = data.data;
+                    renderProducts(allProducts);
+                } else {
+                    grid.innerHTML = '<div class="loading">加载失败</div>';
+                }
+            } catch (error) {
+                console.error('加载产品失败:', error);
+                grid.innerHTML = '<div class="loading">加载失败</div>';
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+        
+        // 渲染产品
+        function renderProducts(products) {
+            const grid = document.getElementById('productGrid');
+            
+            if (products.length === 0) {
+                grid.innerHTML = '<div class="loading">暂无产品</div>';
+                return;
+            }
+            
+            grid.innerHTML = products.map(product => `
+                <a href="/designer?product=${product.id}" class="product-card">
+                    <img src="${product.thumbnail || product.main_image || 'https://placehold.co/400x400/E0E0E0/999999?text=No+Image'}" 
+                         alt="${product.title}" 
+                         class="product-image"
+                         onerror="this.src='https://placehold.co/400x400/E0E0E0/999999?text=No+Image'">
+                    <div class="product-info">
+                        <div class="product-name">${product.title || '未命名产品'}</div>
+                        <div class="product-price">¥${(product.price || 0).toFixed(2)}</div>
+                    </div>
+                </a>
+            `).join('');
+        }
+        
+        // 分类筛选
+        function filterByCategory(category) {
+            currentCategory = category;
+            const filtered = allProducts.filter(p => 
+                p.category && p.category.includes(category)
+            );
+            renderProducts(filtered.length > 0 ? filtered : allProducts);
+        }
+        
+        // 搜索
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const keyword = e.target.value.toLowerCase();
+            if (!keyword) {
+                renderProducts(allProducts);
+                return;
+            }
+            
+            const filtered = allProducts.filter(p => 
+                (p.title && p.title.toLowerCase().includes(keyword)) ||
+                (p.title_en && p.title_en.toLowerCase().includes(keyword))
+            );
+            renderProducts(filtered);
+        });
+        
+        // 页面加载时获取产品
+        loadProducts();
+    </script>
+</body>
+</html>

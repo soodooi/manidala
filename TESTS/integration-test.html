@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ManiDala 系统融合测试</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .loading { animation: spin 1s linear infinite; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+    .result-box { max-height: 300px; overflow-y: auto; }
+    .ok { color: #22c55e; }
+    .fail { color: #ef4444; }
+    .tab-active { border-bottom: 2px solid #8b5cf6; color: #8b5cf6; }
+  </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen">
+  <div class="container mx-auto px-4 py-6 max-w-7xl">
+    <div class="text-center mb-6">
+      <h1 class="text-3xl font-bold mb-2">🧪 ManiDala 系统融合测试</h1>
+      <p class="text-gray-400">图片系统 + 推荐系统 完整功能测试</p>
+    </div>
+
+    <div class="bg-gray-800 rounded-lg p-4 mb-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="text-sm text-gray-400">Image Worker</label>
+          <input type="text" id="imageApi" value="https://manidala-image.soodooi2018.workers.dev" class="w-full mt-1 px-3 py-2 bg-gray-700 rounded text-sm"/>
+        </div>
+        <div>
+          <label class="text-sm text-gray-400">Recommendation Worker</label>
+          <input type="text" id="recApi" value="https://manidala-recommendation.soodooi2018.workers.dev" class="w-full mt-1 px-3 py-2 bg-gray-700 rounded text-sm"/>
+        </div>
+      </div>
+      <div class="mt-4 flex gap-2">
+        <button onclick="checkHealth()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded text-sm">🔍 检查连接</button>
+        <span id="healthStatus" class="ml-4 text-sm self-center"></span>
+      </div>
+    </div>
+
+    <div class="border-b border-gray-700 mb-6">
+      <nav class="flex gap-6 overflow-x-auto">
+        <button onclick="switchTab('image')" class="tab-btn tab-active py-3 text-sm font-medium" data-tab="image">📷 图片系统</button>
+        <button onclick="switchTab('ai')" class="tab-btn py-3 text-sm font-medium text-gray-400" data-tab="ai">🤖 AI功能</button>
+        <button onclick="switchTab('search')" class="tab-btn py-3 text-sm font-medium text-gray-400" data-tab="search">🔍 搜索系统</button>
+        <button onclick="switchTab('recommend')" class="tab-btn py-3 text-sm font-medium text-gray-400" data-tab="recommend">⭐ 推荐系统</button>
+        <button onclick="switchTab('bucket')" class="tab-btn py-3 text-sm font-medium text-gray-400" data-tab="bucket">🪣 桶引擎</button>
+        <button onclick="switchTab('admin')" class="tab-btn py-3 text-sm font-medium text-gray-400" data-tab="admin">⚙️ 管理接口</button>
+      </nav>
+    </div>
+
+    <!-- 图片系统 Tab -->
+    <div id="tab-image" class="tab-content">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">📋 图片列表</h3>
+          <div class="space-y-2">
+            <button onclick="callApi('image','/api/images?limit=5','list')" class="w-full px-3 py-2 bg-gray-700 hover:bg-gray-600 rounded text-sm text-left">GET /api/images</button>
+            <button onclick="callApi('image','/api/images/trending?limit=5','trending')" class="w-full px-3 py-2 bg-gray-700 hover:bg-gray-600 rounded text-sm text-left">GET /api/images/trending</button>
+            <button onclick="callApi('image','/api/images/latest?limit=5','latest')" class="w-full px-3 py-2 bg-gray-700 hover:bg-gray-600 rounded text-sm text-left">GET /api/images/latest</button>
+            <button onclick="callApi('image','/api/images/random?limit=5','random')" class="w-full px-3 py-2 bg-gray-700 hover:bg-gray-600 rounded text-sm text-left">GET /api/images/random</button>
+          </div>
+          <div id="res-list" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">🖼️ 图片详情</h3>
+          <input type="text" id="imageId" placeholder="图片ID (如: 1)" class="w-full mb-2 px-3 py-2 bg-gray-700 rounded text-sm"/>
+          <button onclick="callApi('image','/api/images/'+document.getElementById('imageId').value,'detail')" class="w-full px-3 py-2 bg-purple-600 hover:bg-purple-700 rounded text-sm">GET /api/images/:id</button>
+          <div id="res-detail" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">📦 SPU查询</h3>
+          <input type="text" id="spuCode" placeholder="SPU编码 (如: MND-2601-0001)" class="w-full mb-2 px-3 py-2 bg-gray-700 rounded text-sm"/>
+          <button onclick="callApi('image','/api/images/by-spu/'+document.getElementById('spuCode').value,'spu')" class="w-full px-3 py-2 bg-purple-600 hover:bg-purple-700 rounded text-sm">GET /api/images/by-spu/:spuCode</button>
+          <div id="res-spu" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">👤 用户图片</h3>
+          <input type="text" id="userId" placeholder="用户ID (如: 1)" class="w-full mb-2 px-3 py-2 bg-gray-700 rounded text-sm"/>
+          <button onclick="callApi('image','/api/images/by-user/'+document.getElementById('userId').value,'user')" class="w-full px-3 py-2 bg-purple-600 hover:bg-purple-700 rounded text-sm">GET /api/images/by-user/:userId</button>
+          <div id="res-user" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">📚 批量查询</h3>
+          <input type="text" id="batchIds" placeholder="图片ID列表 (如: 1,2,3)" class="w-full mb-2 px-3 py-2 bg-gray-700 rounded text-sm"/>
+          <button onclick="postApi('image','/api/images/batch',{ids:document.getElementById('batchIds').value.split(',').map(Number)},'batch')" class="w-full px-3 py-2 bg-purple-600 hover:bg-purple-700 rounded text-sm">POST /api/images/batch</button>
+          <div id="res-batch" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">🎨 预设列表</h3>
+          <button onclick="callApi('image','/api/images/presets','presets')" class="w-full px-3 py-2 bg-purple-600 hover:bg-purple-700 rounded text-sm">GET /api/images/presets</button>
+          <div id="res-presets" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI功能 Tab -->
+    <div id="tab-ai" class="tab-content hidden">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">🖼️ 图生图</h3>
+          <input type="file" id="img2imgFile" accept="image/*" class="w-full mb-2 text-sm"/>
+          <select id="img2imgStyle" class="w-full mb-2 px-3 py-2 bg-gray-700 rounded text-sm">
+            <option value="watercolor">Watercolor</option>
+            <option value="geometric">Geometric</option>
+            <option value="minimalist">Minimalist</option>
+          </select>
+          <input type="range" id="img2imgStrength" min="0.2" max="0.9" step="0.05" value="0.65" class="w-full mb-1" oninput="document.getElementById('strengthVal').textContent=this.value"/>
+          <span class="text-xs text-gray-400">强度: <span id="strengthVal">0.65</span></span>
+          <button onclick="testImg2Img()" class="w-full mt-2 px-3 py-2 bg-purple-600 hover:bg-purple-700 rounded text-sm">POST /api/images/generate</button>
+          <div id="res-img2img" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">🔮 两图融合</h3>
+          <label class="text-xs text-gray-400">主图:</label>
+          <input type="file" id="blendMain" accept="image/*" class="w-full mb-2 text-sm"/>
+          <label class="text-xs text-gray-400">风格图:</label>
+          <input type="file" id="blendStyle" accept="image/*" class="w-full mb-2 text-sm"/>
+          <button onclick="testBlend()" class="w-full px-3 py-2 bg-purple-600 hover:bg-purple-700 rounded text-sm">POST /api/images/blend</button>
+          <div id="res-blend" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">✂️ 去背景</h3>
+          <input type="file" id="removeBgFile" accept="image/*" class="w-full mb-2 text-sm"/>
+          <button onclick="testRemoveBg()" class="w-full px-3 py-2 bg-purple-600 hover:bg-purple-700 rounded text-sm">POST /api/images/remove-bg</button>
+          <div id="res-removebg" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">🏷️ AI标签生成</h3>
+          <input type="file" id="tagsFile" accept="image/*" class="w-full mb-2 text-sm"/>
+          <button onclick="testAiFeature('tagsFile','/api/images/generate-tags','tags')" class="w-full px-3 py-2 bg-purple-600 hover:bg-purple-700 rounded text-sm">POST /api/images/generate-tags</button>
+          <div id="res-tags" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">📝 AI描述生成</h3>
+          <input type="file" id="descFile" accept="image/*" class="w-full mb-2 text-sm"/>
+          <button onclick="testAiFeature('descFile','/api/images/generate-description','desc')" class="w-full px-3 py-2 bg-purple-600 hover:bg-purple-700 rounded text-sm">POST /api/images/generate-description</button>
+          <div id="res-desc" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">✨ AI标题生成</h3>
+          <input type="file" id="titleFile" accept="image/*" class="w-full mb-2 text-sm"/>
+          <button onclick="testAiFeature('titleFile','/api/images/generate-title','title')" class="w-full px-3 py-2 bg-purple-600 hover:bg-purple-700 rounded text-sm">POST /api/images/generate-title</button>
+          <div id="res-title" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 搜索系统 Tab -->
+    <div id="tab-search" class="tab-content hidden">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">📝 文字搜图</h3>
+          <input type="text" id="textQuery" placeholder="搜索关键词 (如: mandala colorful)" class="w-full mb-2 px-3 py-2 bg-gray-700 rounded text-sm"/>
+          <button onclick="postApi('image','/api/search/text',{query:document.getElementById('textQuery').value,limit:10},'textsearch')" class="w-full px-3 py-2 bg-blue-600 hover:bg-blue-700 rounded text-sm">POST /api/search/text</button>
+          <div id="res-textsearch" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">🖼️ 以图搜图</h3>
+          <input type="file" id="imageSearchFile" accept="image/*" class="w-full mb-2 text-sm"/>
+          <button onclick="testImageSearch()" class="w-full px-3 py-2 bg-blue-600 hover:bg-blue-700 rounded text-sm">POST /api/search/image</button>
+          <div id="res-imgsearch" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">🔀 混合搜索</h3>
+          <input type="text" id="hybridQuery" placeholder="关键词" class="w-full mb-2 px-3 py-2 bg-gray-700 rounded text-sm"/>
+          <input type="text" id="hybridTags" placeholder="标签 (如: mandala,colorful)" class="w-full mb-2 px-3 py-2 bg-gray-700 rounded text-sm"/>
+          <button onclick="callApi('image','/api/search?q='+encodeURIComponent(document.getElementById('hybridQuery').value)+'&tags='+encodeURIComponent(document.getElementById('hybridTags').value),'hybrid')" class="w-full px-3 py-2 bg-blue-600 hover:bg-blue-700 rounded text-sm">GET /api/search</button>
+          <div id="res-hybrid" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">🧮 向量搜索</h3>
+          <input type="text" id="vectorImageId" placeholder="图片ID (以图搜图)" class="w-full mb-2 px-3 py-2 bg-gray-700 rounded text-sm"/>
+          <input type="text" id="vectorText" placeholder="或输入文字" class="w-full mb-2 px-3 py-2 bg-gray-700 rounded text-sm"/>
+          <button onclick="testVectorSearch()" class="w-full px-3 py-2 bg-blue-600 hover:bg-blue-700 rounded text-sm">POST /api/search/vector</button>
+          <div id="res-vector" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 推荐系统 Tab -->
+    <div id="tab-recommend" class="tab-content hidden">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">🏠 首页推荐</h3>
+          <button onclick="callApi('rec','/api/recommend/home?limit=10','rechome')" class="w-full px-3 py-2 bg-green-600 hover:bg-green-700 rounded text-sm">GET /api/recommend/home</button>
+          <div id="res-rechome" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">📜 瀑布流推荐</h3>
+          <button onclick="callApi('rec','/api/recommend/gallery?limit=20','gallery')" class="w-full px-3 py-2 bg-green-600 hover:bg-green-700 rounded text-sm">GET /api/recommend/gallery</button>
+          <div id="res-gallery" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">🔗 相似图片</h3>
+          <input type="text" id="similarImageId" placeholder="图片ID" class="w-full mb-2 px-3 py-2 bg-gray-700 rounded text-sm"/>
+          <button onclick="callApi('rec','/api/recommend/similar?image_id='+document.getElementById('similarImageId').value,'similar')" class="w-full px-3 py-2 bg-green-600 hover:bg-green-700 rounded text-sm">GET /api/recommend/similar</button>
+          <div id="res-similar" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">🏷️ 按标签推荐</h3>
+          <input type="text" id="recTag" placeholder="标签 (如: mandala)" class="w-full mb-2 px-3 py-2 bg-gray-700 rounded text-sm"/>
+          <button onclick="callApi('rec','/api/recommend/by-tag?tag='+encodeURIComponent(document.getElementById('recTag').value),'bytag')" class="w-full px-3 py-2 bg-green-600 hover:bg-green-700 rounded text-sm">GET /api/recommend/by-tag</button>
+          <div id="res-bytag" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">👥 艺术家推荐</h3>
+          <select id="userRole" class="w-full mb-2 px-3 py-2 bg-gray-700 rounded text-sm">
+            <option value="artist">艺术家</option>
+            <option value="designer">设计师</option>
+            <option value="all">全部</option>
+          </select>
+          <button onclick="callApi('rec','/api/recommend/users?role='+document.getElementById('userRole').value+'&limit=10','recusers')" class="w-full px-3 py-2 bg-green-600 hover:bg-green-700 rounded text-sm">GET /api/recommend/users</button>
+          <div id="res-recusers" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">� 产品推荐</h3>
+          <input type="text" id="productScene" placeholder="场景 (如: designer_products)" value="designer_products" class="w-full mb-2 px-3 py-2 bg-gray-700 rounded text-sm"/>
+          <button onclick="callApi('rec','/api/products?scene='+encodeURIComponent(document.getElementById('productScene').value)+'&limit=10','products')" class="w-full px-3 py-2 bg-green-600 hover:bg-green-700 rounded text-sm">GET /api/products</button>
+          <div id="res-products" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">🖼️ 图片推荐</h3>
+          <select id="recStrategy" class="w-full mb-2 px-3 py-2 bg-gray-700 rounded text-sm">
+            <option value="mixed">混合推荐</option>
+            <option value="personalized">个性化</option>
+            <option value="trending">热门</option>
+            <option value="random">随机</option>
+          </select>
+          <button onclick="callApi('rec','/api/images?strategy='+document.getElementById('recStrategy').value+'&scene=designer_images','recimages')" class="w-full px-3 py-2 bg-green-600 hover:bg-green-700 rounded text-sm">GET /api/images</button>
+          <div id="res-recimages" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">🔥 热门内容</h3>
+          <button onclick="callApi('rec','/api/trending?limit=10','trending2')" class="w-full px-3 py-2 bg-green-600 hover:bg-green-700 rounded text-sm">GET /api/trending</button>
+          <div id="res-trending2" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">🎯 混合推荐</h3>
+          <select id="recType" class="w-full mb-2 px-3 py-2 bg-gray-700 rounded text-sm">
+            <option value="image">图片</option>
+            <option value="product">产品</option>
+          </select>
+          <button onclick="callApi('rec','/api/recommendations?type='+document.getElementById('recType').value+'&limit=10','mixedrec')" class="w-full px-3 py-2 bg-green-600 hover:bg-green-700 rounded text-sm">GET /api/recommendations</button>
+          <div id="res-mixedrec" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 桶引擎 Tab -->
+    <div id="tab-bucket" class="tab-content hidden">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">🏷️ 标签桶查询</h3>
+          <input type="text" id="bucketTag" placeholder="标签 (如: mandala)" class="w-full mb-2 px-3 py-2 bg-gray-700 rounded text-sm"/>
+          <button onclick="callApi('rec','/api/bucket/tag/'+encodeURIComponent(document.getElementById('bucketTag').value),'buckettag')" class="w-full px-3 py-2 bg-yellow-600 hover:bg-yellow-700 rounded text-sm">查询标签桶</button>
+          <div id="res-buckettag" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">👤 用户桶查询</h3>
+          <input type="text" id="bucketUser" placeholder="用户ID" class="w-full mb-2 px-3 py-2 bg-gray-700 rounded text-sm"/>
+          <button onclick="callApi('rec','/api/bucket/user/'+document.getElementById('bucketUser').value,'bucketuser')" class="w-full px-3 py-2 bg-yellow-600 hover:bg-yellow-700 rounded text-sm">查询用户桶</button>
+          <div id="res-bucketuser" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">📦 SPU桶查询</h3>
+          <input type="text" id="bucketSpu" placeholder="SPU编码" class="w-full mb-2 px-3 py-2 bg-gray-700 rounded text-sm"/>
+          <button onclick="callApi('rec','/api/bucket/spu/'+encodeURIComponent(document.getElementById('bucketSpu').value),'bucketspu')" class="w-full px-3 py-2 bg-yellow-600 hover:bg-yellow-700 rounded text-sm">查询SPU桶</button>
+          <div id="res-bucketspu" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">📊 热门榜单</h3>
+          <select id="trendingType" class="w-full mb-2 px-3 py-2 bg-gray-700 rounded text-sm">
+            <option value="images_weekly">本周热门图片</option>
+            <option value="images_daily">今日热门图片</option>
+            <option value="images_new">最新图片</option>
+            <option value="artists_hot">热门艺术家</option>
+            <option value="users_active">活跃用户</option>
+            <option value="spus_hot">热门SPU</option>
+          </select>
+          <button onclick="callApi('rec','/api/trending/'+document.getElementById('trendingType').value,'trendinglist')" class="w-full px-3 py-2 bg-yellow-600 hover:bg-yellow-700 rounded text-sm">查询榜单</button>
+          <div id="res-trendinglist" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">🔥 热门标签</h3>
+          <button onclick="callApi('image','/api/tags/hot?limit=20','hottags')" class="w-full px-3 py-2 bg-yellow-600 hover:bg-yellow-700 rounded text-sm">GET /api/tags/hot</button>
+          <div id="res-hottags" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">📈 标签统计</h3>
+          <button onclick="callApi('image','/api/tags/stats','tagstats')" class="w-full px-3 py-2 bg-yellow-600 hover:bg-yellow-700 rounded text-sm">GET /api/tags/stats</button>
+          <div id="res-tagstats" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 管理接口 Tab -->
+    <div id="tab-admin" class="tab-content hidden">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">📊 系统状态</h3>
+          <button onclick="callApi('image','/api/stats','stats')" class="w-full mb-2 px-3 py-2 bg-gray-600 hover:bg-gray-500 rounded text-sm">GET /api/stats (Image)</button>
+          <button onclick="callApi('image','/api/vectorize/status','vecstatus')" class="w-full px-3 py-2 bg-gray-600 hover:bg-gray-500 rounded text-sm">GET /api/vectorize/status</button>
+          <div id="res-stats" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">🪣 初始化桶</h3>
+          <button onclick="postApi('rec','/api/admin/init-buckets',{},'initbuckets')" class="w-full px-3 py-2 bg-red-600 hover:bg-red-700 rounded text-sm">POST /api/admin/init-buckets</button>
+          <p class="text-xs text-gray-500 mt-2">⚠️ 首次部署或数据重建时使用</p>
+          <div id="res-initbuckets" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">🔥 更新热门榜单</h3>
+          <button onclick="postApi('rec','/api/admin/update-trending',{},'updatetrending')" class="w-full px-3 py-2 bg-orange-600 hover:bg-orange-700 rounded text-sm">POST /api/admin/update-trending</button>
+          <p class="text-xs text-gray-500 mt-2">手动触发热门榜单更新</p>
+          <div id="res-updatetrending" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">🧮 批量向量化</h3>
+          <input type="number" id="vectorizeLimit" value="10" class="w-full mb-2 px-3 py-2 bg-gray-700 rounded text-sm"/>
+          <button onclick="postApi('image','/api/images/batch-vectorize',{limit:parseInt(document.getElementById('vectorizeLimit').value)},'batchvec')" class="w-full px-3 py-2 bg-orange-600 hover:bg-orange-700 rounded text-sm">POST /api/images/batch-vectorize</button>
+          <div id="res-batchvec" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">🗄️ 初始化数据库</h3>
+          <button onclick="postApi('rec','/api/admin/init-db',{},'initdb')" class="w-full px-3 py-2 bg-red-600 hover:bg-red-700 rounded text-sm">POST /api/admin/init-db</button>
+          <p class="text-xs text-gray-500 mt-2">⚠️ 创建推荐系统表</p>
+          <div id="res-initdb" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+        <div class="bg-gray-800 rounded-lg p-4">
+          <h3 class="font-bold mb-3">📈 更新标签热度</h3>
+          <button onclick="postApi('image','/api/tags/update-hot-scores',{},'updatehot')" class="w-full px-3 py-2 bg-orange-600 hover:bg-orange-700 rounded text-sm">POST /api/tags/update-hot-scores</button>
+          <div id="res-updatehot" class="mt-3 result-box bg-gray-900 rounded p-2 text-xs font-mono hidden"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const getImageApi = () => document.getElementById('imageApi').value;
+    const getRecApi = () => document.getElementById('recApi').value;
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(el => {
+        el.classList.remove('tab-active');
+        el.classList.add('text-gray-400');
+      });
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelector('[data-tab="' + tab + '"]').classList.add('tab-active');
+      document.querySelector('[data-tab="' + tab + '"]').classList.remove('text-gray-400');
+    }
+
+    async function checkHealth() {
+      const status = document.getElementById('healthStatus');
+      status.innerHTML = '<span class="loading">⏳</span> 检查中...';
+      try {
+        const [imgRes, recRes] = await Promise.all([
+          fetch(getImageApi() + '/api/health').then(r => r.json()).catch(() => null),
+          fetch(getRecApi() + '/api/health').then(r => r.json()).catch(() => null)
+        ]);
+        const imgOk = imgRes && imgRes.code === 200;
+        const recOk = recRes && recRes.code === 200;
+        status.innerHTML = 'Image: <span class="' + (imgOk ? 'ok' : 'fail') + '">' + (imgOk ? '✓' : '✗') + '</span> | Rec: <span class="' + (recOk ? 'ok' : 'fail') + '">' + (recOk ? '✓' : '✗') + '</span>';
+      } catch (err) {
+        status.innerHTML = '<span class="fail">连接失败: ' + err.message + '</span>';
+      }
+    }
+
+    function showResult(id, ok, data) {
+      const el = document.getElementById('res-' + id);
+      if (el) {
+        el.classList.remove('hidden');
+        el.innerHTML = '<span class="' + (ok ? 'ok' : 'fail') + '">[' + (ok ? 'OK' : 'FAIL') + ']</span>\n' + JSON.stringify(data, null, 2);
+      }
+    }
+
+    async function callApi(worker, path, resId) {
+      const baseUrl = worker === 'image' ? getImageApi() : getRecApi();
+      const el = document.getElementById('res-' + resId);
+      if (el) { el.classList.remove('hidden'); el.innerHTML = '<span class="loading">⏳</span> 请求中...'; }
+      try {
+        const res = await fetch(baseUrl + path);
+        const data = await res.json();
+        showResult(resId, res.ok, data);
+      } catch (err) {
+        showResult(resId, false, { error: err.message });
+      }
+    }
+
+    async function postApi(worker, path, body, resId) {
+      const baseUrl = worker === 'image' ? getImageApi() : getRecApi();
+      const el = document.getElementById('res-' + resId);
+      if (el) { el.classList.remove('hidden'); el.innerHTML = '<span class="loading">⏳</span> 请求中...'; }
+      try {
+        const res = await fetch(baseUrl + path, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        showResult(resId, res.ok, data);
+      } catch (err) {
+        showResult(resId, false, { error: err.message });
+      }
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function testImg2Img() {
+      const file = document.getElementById('img2imgFile').files[0];
+      if (!file) { alert('请选择图片'); return; }
+      const el = document.getElementById('res-img2img');
+      el.classList.remove('hidden'); el.innerHTML = '<span class="loading">⏳</span> 生成中...';
+      try {
+        const formData = new FormData();
+        formData.append('reference_image', file);
+        formData.append('style', document.getElementById('img2imgStyle').value);
+        formData.append('strength', document.getElementById('img2imgStrength').value);
+        const res = await fetch(getImageApi() + '/api/images/generate', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        showResult('img2img', res.ok, data);
+      } catch (err) {
+        showResult('img2img', false, { error: err.message });
+      }
+    }
+
+    async function testBlend() {
+      const mainFile = document.getElementById('blendMain').files[0];
+      const styleFile = document.getElementById('blendStyle').files[0];
+      if (!mainFile || !styleFile) { alert('请选择两张图片'); return; }
+      const el = document.getElementById('res-blend');
+      el.classList.remove('hidden'); el.innerHTML = '<span class="loading">⏳</span> 融合中...';
+      try {
+        const formData = new FormData();
+        formData.append('main_image', mainFile);
+        formData.append('style_image', styleFile);
+        formData.append('strength', '0.6');
+        const res = await fetch(getImageApi() + '/api/images/blend', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        showResult('blend', res.ok, data);
+      } catch (err) {
+        showResult('blend', false, { error: err.message });
+      }
+    }
+
+    async function testRemoveBg() {
+      const file = document.getElementById('removeBgFile').files[0];
+      if (!file) { alert('请选择图片'); return; }
+      const el = document.getElementById('res-removebg');
+      el.classList.remove('hidden'); el.innerHTML = '<span class="loading">⏳</span> 处理中...';
+      try {
+        const formData = new FormData();
+        formData.append('image', file);
+        const res = await fetch(getImageApi() + '/api/images/remove-bg', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        showResult('removebg', res.ok, data);
+      } catch (err) {
+        showResult('removebg', false, { error: err.message });
+      }
+    }
+
+    async function testAiFeature(fileId, path, resId) {
+      const file = document.getElementById(fileId).files[0];
+      if (!file) { alert('请选择图片'); return; }
+      const el = document.getElementById('res-' + resId);
+      el.classList.remove('hidden'); el.innerHTML = '<span class="loading">⏳</span> 处理中...';
+      try {
+        const formData = new FormData();
+        formData.append('image', file);
+        const res = await fetch(getImageApi() + path, {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        showResult(resId, res.ok, data);
+      } catch (err) {
+        showResult(resId, false, { error: err.message });
+      }
+    }
+
+    async function testImageSearch() {
+      const file = document.getElementById('imageSearchFile').files[0];
+      if (!file) { alert('请选择图片'); return; }
+      const el = document.getElementById('res-imgsearch');
+      el.classList.remove('hidden'); el.innerHTML = '<span class="loading">⏳</span> 搜索中...';
+      try {
+        const formData = new FormData();
+        formData.append('image', file);
+        formData.append('limit', '10');
+        const res = await fetch(getImageApi() + '/api/search/image', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        showResult('imgsearch', res.ok, data);
+      } catch (err) {
+        showResult('imgsearch', false, { error: err.message });
+      }
+    }
+
+    async function testVectorSearch() {
+      const imageId = document.getElementById('vectorImageId').value;
+      const text = document.getElementById('vectorText').value;
+      if (!imageId && !text) { alert('请输入图片ID或文字'); return; }
+      const el = document.getElementById('res-vector');
+      el.classList.remove('hidden'); el.innerHTML = '<span class="loading">⏳</span> 搜索中...';
+      try {
+        const body = imageId ? { imageId: parseInt(imageId), limit: 10 } : { text: text, limit: 10 };
+        const res = await fetch(getImageApi() + '/api/search/vector', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        showResult('vector', res.ok, data);
+      } catch (err) {
+        showResult('vector', false, { error: err.message });
+      }
+    }
+
+    // 页面加载时检查连接
+    checkHealth();
+  </script>
+</body>
+</html>

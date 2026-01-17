@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ManiDala 图片系统</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-purple-900 via-indigo-900 to-blue-900 min-h-screen text-white">
+  <div class="container mx-auto px-4 py-12 max-w-4xl">
+    <div class="text-center mb-12">
+      <h1 class="text-5xl font-bold mb-4">🎨 ManiDala 图片系统</h1>
+      <p class="text-gray-400 text-lg">AI 驱动的图片处理工具集</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- 图生图 -->
+      <a href="image-to-image.html" class="bg-gray-800 hover:bg-gray-700 rounded-2xl p-8 text-center transition transform hover:scale-105">
+        <div class="text-6xl mb-4">🖼️</div>
+        <h2 class="text-2xl font-bold mb-2">图生图</h2>
+        <p class="text-gray-400 text-sm">基于参考图片生成新风格图片</p>
+        <div class="mt-4 text-purple-400 text-sm">Cloudflare AI</div>
+      </a>
+
+      <!-- 两图融合 -->
+      <a href="image-blend.html" class="bg-gray-800 hover:bg-gray-700 rounded-2xl p-8 text-center transition transform hover:scale-105">
+        <div class="text-6xl mb-4">🔮</div>
+        <h2 class="text-2xl font-bold mb-2">两图融合</h2>
+        <p class="text-gray-400 text-sm">主图内容 + 风格图风格</p>
+        <div class="mt-4 text-blue-400 text-sm">LLaVA + SD</div>
+      </a>
+
+      <!-- 去背景 -->
+      <a href="remove-bg.html" class="bg-gray-800 hover:bg-gray-700 rounded-2xl p-8 text-center transition transform hover:scale-105">
+        <div class="text-6xl mb-4">✂️</div>
+        <h2 class="text-2xl font-bold mb-2">去背景</h2>
+        <p class="text-gray-400 text-sm">一键移除背景，透明 PNG</p>
+        <div class="mt-4 text-green-400 text-sm">Replicate API</div>
+      </a>
+    </div>
+
+    <!-- API 信息 -->
+    <div class="mt-12 bg-gray-800/50 rounded-xl p-6">
+      <h3 class="text-xl font-bold mb-4">🔗 API 端点</h3>
+      <div class="font-mono text-sm text-gray-400 space-y-2">
+        <p>Base: <span class="text-purple-400">https://manidala-image.soodooi2018.workers.dev</span></p>
+        <p>图生图: <span class="text-blue-400">POST /api/images/generate</span></p>
+        <p>两图融合: <span class="text-blue-400">POST /api/images/blend</span></p>
+        <p>去背景: <span class="text-blue-400">POST /api/images/remove-bg</span></p>
+      </div>
+    </div>
+
+    <!-- 返回链接 -->
+    <div class="mt-8 text-center">
+      <a href="../best-practices/images/index.html" class="text-gray-500 hover:text-gray-300 text-sm">
+        → 完整测试页面 (上传、搜索、标签等)
+      </a>
+    </div>
+  </div>
+</body>
+</html>

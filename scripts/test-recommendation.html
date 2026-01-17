@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>推荐系统测试工具</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-8">
+  <div class="max-w-6xl mx-auto">
+    <h1 class="text-3xl font-bold mb-8">🧪 推荐系统测试工具</h1>
+    
+    <!-- API 配置 -->
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+      <h2 class="text-xl font-semibold mb-4">API 配置</h2>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Image Worker URL</label>
+          <input type="text" id="imageApiUrl" 
+                 value="https://manidala-image.soodooi2018.workers.dev"
+                 class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Recommendation Worker URL</label>
+          <input type="text" id="recApiUrl" 
+                 value="https://manidala-recommendation.soodooi2018.workers.dev"
+                 class="w-full border rounded px-3 py-2">
+        </div>
+      </div>
+    </div>
+
+    <!-- 测试面板 -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      
+      <!-- 基础 API 测试 -->
+      <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-xl font-semibold mb-4">🔍 基础 API 测试</h2>
+        
+        <div class="space-y-4">
+          <button onclick="testHealthCheck()" class="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600">
+            健康检查
+          </button>
+          
+          <button onclick="testImageList()" class="w-full bg-green-500 text-white py-2 rounded hover:bg-green-600">
+            图片列表
+          </button>
+          
+          <button onclick="testVectorizeStatus()" class="w-full bg-purple-500 text-white py-2 rounded hover:bg-purple-600">
+            向量化状态
+          </button>
+          
+          <button onclick="testTrendingImages()" class="w-full bg-orange-500 text-white py-2 rounded hover:bg-orange-600">
+            热门图片
+          </button>
+        </div>
+      </div>
+
+      <!-- 推荐 API 测试 -->
+      <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-xl font-semibold mb-4">🎯 推荐 API 测试</h2>
+        
+        <div class="space-y-4">
+          <button onclick="testHomeRecommendations()" class="w-full bg-indigo-500 text-white py-2 rounded hover:bg-indigo-600">
+            首页推荐
+          </button>
+          
+          <button onclick="testUserRecommendations()" class="w-full bg-pink-500 text-white py-2 rounded hover:bg-pink-600">
+            用户推荐
+          </button>
+          
+          <button onclick="testGalleryRecommendations()" class="w-full bg-teal-500 text-white py-2 rounded hover:bg-teal-600">
+            瀑布流推荐
+          </button>
+          
+          <div class="flex gap-2">
+            <input type="number" id="imageIdInput" placeholder="图片ID" class="flex-1 border rounded px-3 py-2">
+            <button onclick="testSimilarImages()" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
+              相似图片
+            </button>
+          </div>
+          
+          <div class="flex gap-2">
+            <input type="text" id="tagInput" placeholder="标签名" class="flex-1 border rounded px-3 py-2">
+            <button onclick="testTagRecommendations()" class="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600">
+              标签推荐
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 向量搜索测试 -->
+      <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-xl font-semibold mb-4">🔮 向量搜索测试</h2>
+        
+        <div class="space-y-4">
+          <div class="flex gap-2">
+            <input type="text" id="textSearchInput" placeholder="搜索文本" class="flex-1 border rounded px-3 py-2">
+            <button onclick="testTextSearch()" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+              文字搜图
+            </button>
+          </div>
+          
+          <div class="flex gap-2">
+            <input type="number" id="vectorImageId" placeholder="图片ID" class="flex-1 border rounded px-3 py-2">
+            <button onclick="testVectorSearch()" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
+              向量搜索
+            </button>
+          </div>
+          
+          <button onclick="testBatchImages()" class="w-full bg-purple-500 text-white py-2 rounded hover:bg-purple-600">
+            批量获取图片
+          </button>
+        </div>
+      </div>
+
+      <!-- 性能测试 -->
+      <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-xl font-semibold mb-4">⚡ 性能测试</h2>
+        
+        <div class="space-y-4">
+          <button onclick="performanceTest()" class="w-full bg-red-500 text-white py-2 rounded hover:bg-red-600">
+            并发性能测试
+          </button>
+          
+          <div id="performanceResult" class="text-sm text-gray-600 hidden">
+            <div>平均响应时间: <span id="avgTime">-</span>ms</div>
+            <div>成功率: <span id="successRate">-</span>%</div>
+            <div>QPS: <span id="qps">-</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 结果展示 -->
+    <div class="bg-white rounded-lg shadow p-6 mt-6">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold">📋 测试结果</h2>
+        <button onclick="clearResults()" class="text-sm text-gray-500 hover:text-gray-700">清空</button>
+      </div>
+      <div id="resultsPanel" class="bg-gray-900 text-green-400 rounded p-4 h-96 overflow-y-auto font-mono text-sm">
+        <div class="text-gray-500">等待测试...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 日志函数
+    function log(msg, type = 'info') {
+      const panel = document.getElementById('resultsPanel');
+      const time = new Date().toLocaleTimeString();
+      const colors = {
+        info: 'text-green-400',
+        error: 'text-red-400',
+        warn: 'text-yellow-400',
+        success: 'text-blue-400'
+      };
+      panel.innerHTML += `<div class="${colors[type] || 'text-gray-400'}">[${time}] ${msg}</div>`;
+      panel.scrollTop = panel.scrollHeight;
+    }
+
+    function clearResults() {
+      document.getElementById('resultsPanel').innerHTML = '<div class="text-gray-500">日志已清空</div>';
+    }
+
+    // API 调用
+    async function apiCall(baseUrl, path, method = 'GET', body = null) {
+      const url = baseUrl + path;
+      const options = { method, headers: { 'Content-Type': 'application/json' } };
+      if (body) options.body = JSON.stringify(body);
+      
+      const startTime = Date.now();
+      log(`${method} ${path}`);
+      
+      try {
+        const res = await fetch(url, options);
+        const data = await res.json();
+        const duration = Date.now() - startTime;
+        
+        if (data.code === 200 || data.success) {
+          log(`✅ 成功 (${duration}ms): ${JSON.stringify(data).slice(0, 100)}...`, 'success');
+        } else {
+          log(`❌ 失败 (${duration}ms): ${data.msg || data.error}`, 'error');
+        }
+        return { success: true, data, duration };
+      } catch (e) {
+        const duration = Date.now() - startTime;
+        log(`💥 异常 (${duration}ms): ${e.message}`, 'error');
+        return { success: false, error: e.message, duration };
+      }
+    }
+
+    // 基础 API 测试
+    async function testHealthCheck() {
+      const imageUrl = document.getElementById('imageApiUrl').value;
+      const recUrl = document.getElementById('recApiUrl').value;
+      
+      await apiCall(imageUrl, '/api/health');
+      await apiCall(recUrl, '/api/health');
+    }
+
+    async function testImageList() {
+      const imageUrl = document.getElementById('imageApiUrl').value;
+      await apiCall(imageUrl, '/api/images?limit=5');
+    }
+
+    async function testVectorizeStatus() {
+      const imageUrl = document.getElementById('imageApiUrl').value;
+      await apiCall(imageUrl, '/api/vectorize/status');
+    }
+
+    async function testTrendingImages() {
+      const imageUrl = document.getElementById('imageApiUrl').value;
+      await apiCall(imageUrl, '/api/images/trending?limit=10');
+    }
+
+    // 推荐 API 测试
+    async function testHomeRecommendations() {
+      const recUrl = document.getElementById('recApiUrl').value;
+      await apiCall(recUrl, '/api/recommend/home?limit=10');
+    }
+
+    async function testUserRecommendations() {
+      const recUrl = document.getElementById('recApiUrl').value;
+      await apiCall(recUrl, '/api/recommend/users?role=artist&limit=5');
+    }
+
+    async function testGalleryRecommendations() {
+      const recUrl = document.getElementById('recApiUrl').value;
+      await apiCall(recUrl, '/api/recommend/gallery?limit=15');
+    }
+
+    async function testSimilarImages() {
+      const imageId = document.getElementById('imageIdInput').value;
+      if (!imageId) {
+        log('请输入图片ID', 'warn');
+        return;
+      }
+      
+      const recUrl = document.getElementById('recApiUrl').value;
+      await apiCall(recUrl, `/api/recommend/similar?image_id=${imageId}&limit=10`);
+    }
+
+    async function testTagRecommendations() {
+      const tag = document.getElementById('tagInput').value;
+      if (!tag) {
+        log('请输入标签名', 'warn');
+        return;
+      }
+      
+      const recUrl = document.getElementById('recApiUrl').value;
+      await apiCall(recUrl, `/api/recommend/by-tag?tag=${tag}&limit=10`);
+    }
+
+    // 向量搜索测试
+    async function testTextSearch() {
+      const text = document.getElementById('textSearchInput').value;
+      if (!text) {
+        log('请输入搜索文本', 'warn');
+        return;
+      }
+      
+      const imageUrl = document.getElementById('imageApiUrl').value;
+      await apiCall(imageUrl, '/api/search/text', 'POST', { query: text, top_k: 10 });
+    }
+
+    async function testVectorSearch() {
+      const imageId = document.getElementById('vectorImageId').value;
+      if (!imageId) {
+        log('请输入图片ID', 'warn');
+        return;
+      }
+      
+      const imageUrl = document.getElementById('imageApiUrl').value;
+      await apiCall(imageUrl, '/api/search/vector', 'POST', { 
+        image_id: parseInt(imageId), 
+        top_k: 10 
+      });
+    }
+
+    async function testBatchImages() {
+      const imageUrl = document.getElementById('imageApiUrl').value;
+      await apiCall(imageUrl, '/api/images/batch', 'POST', { 
+        ids: [1, 2, 3, 4, 5] 
+      });
+    }
+
+    // 性能测试
+    async function performanceTest() {
+      const recUrl = document.getElementById('recApiUrl').value;
+      const concurrency = 10;
+      const requests = 50;
+      
+      log(`开始性能测试: ${concurrency} 并发, ${requests} 请求`, 'warn');
+      
+      const results = [];
+      const startTime = Date.now();
+      
+      // 并发请求
+      const promises = [];
+      for (let i = 0; i < requests; i++) {
+        promises.push(
+          apiCall(recUrl, '/api/recommend/home?limit=10').then(result => {
+            results.push(result);
+          })
+        );
+        
+        // 控制并发数
+        if (promises.length >= concurrency) {
+          await Promise.all(promises);
+          promises.length = 0;
+        }
+      }
+      
+      // 等待剩余请求
+      if (promises.length > 0) {
+        await Promise.all(promises);
+      }
+      
+      const totalTime = Date.now() - startTime;
+      const successful = results.filter(r => r.success).length;
+      const avgTime = results.reduce((sum, r) => sum + r.duration, 0) / results.length;
+      const qps = Math.round((requests / totalTime) * 1000);
+      
+      // 显示结果
+      document.getElementById('performanceResult').classList.remove('hidden');
+      document.getElementById('avgTime').textContent = Math.round(avgTime);
+      document.getElementById('successRate').textContent = Math.round((successful / requests) * 100);
+      document.getElementById('qps').textContent = qps;
+      
+      log(`性能测试完成: 平均 ${Math.round(avgTime)}ms, 成功率 ${Math.round((successful / requests) * 100)}%, QPS ${qps}`, 'success');
+    }
+  </script>
+</body>
+</html>

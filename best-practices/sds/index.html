@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SDS 商品同步 - 最佳实践</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .json-key { color: #60a5fa; }
+        .json-string { color: #a3e635; }
+        .json-number { color: #f472b6; }
+        .json-boolean { color: #f472b6; }
+        .mapping-table th, .mapping-table td { padding: 8px 12px; text-align: left; border-bottom: 1px solid #374151; }
+        .mapping-table th { background: #1f2937; color: #93c5fd; }
+        .mapping-table tr:hover { background: #374151; }
+    </style>
+</head>
+<body class="bg-gray-900 min-h-screen p-8">
+    <div class="max-w-7xl mx-auto">
+        <div class="bg-gray-800 rounded-lg shadow-lg p-6 mb-6">
+            <h1 class="text-2xl font-bold mb-2 text-center text-white">🔄 SDS 商品同步最佳实践</h1>
+            <p class="text-gray-400 text-center text-sm">获取列表 → 选择第一个产品 → 获取详情</p>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- 步骤1: 获取列表 -->
+            <div class="bg-gray-800 rounded-lg shadow-lg p-6">
+                <h2 class="text-lg font-semibold text-white mb-4">📋 步骤1: 获取商品列表</h2>
+                <div class="mb-4">
+                    <label class="block text-gray-300 text-sm font-medium mb-2">Page</label>
+                    <input type="number" id="listPage" value="1" min="1" class="w-full bg-gray-700 text-white border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-300 text-sm font-medium mb-2">Size</label>
+                    <input type="number" id="listSize" value="5" min="1" max="50" class="w-full bg-gray-700 text-white border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button onclick="fetchList()" id="btnFetchList" class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 font-medium mb-4 transition-colors">
+                    📥 获取列表
+                </button>
+                
+                <div id="productList" class="space-y-2 max-h-64 overflow-y-auto">
+                    <div class="text-gray-500 text-sm">获取列表后显示商品...</div>
+                </div>
+            </div>
+            
+            <!-- 步骤2: 获取详情 -->
+            <div class="bg-gray-800 rounded-lg shadow-lg p-6">
+                <h2 class="text-lg font-semibold text-white mb-4">📦 步骤2: 获取商品详情</h2>
+                <div class="mb-4">
+                    <label class="block text-gray-300 text-sm font-medium mb-2">Product ID / SKU</label>
+                    <input type="text" id="productId" placeholder="选择或输入商品ID" class="w-full bg-gray-700 text-white border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-green-500">
+                </div>
+                <button onclick="fetchDetail()" id="btnFetchDetail" class="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 font-medium mb-4 transition-colors">
+                    🔍 获取详情
+                </button>
+                
+                <div id="selectedProduct" class="bg-gray-700 rounded-lg p-3 text-sm">
+                    <div class="text-gray-400">当前选择: <span id="currentProduct" class="text-white">无</span></div>
+                </div>
+            </div>
+            
+            <!-- 执行日志 -->
+            <div class="bg-gray-800 rounded-lg shadow-lg p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-semibold text-white">📝 执行日志</h2>
+                    <button onclick="clearLog()" class="text-sm text-gray-400 hover:text-white">清空</button>
+                </div>
+                <div id="logContainer" class="bg-gray-900 text-green-400 p-4 rounded-lg h-80 overflow-y-auto font-mono text-xs">
+                    <div class="text-gray-500">操作后显示日志...</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 完整返回数据展示 -->
+        <div class="bg-gray-800 rounded-lg shadow-lg p-6 mt-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold text-white">📊 完整返回数据</h2>
+                <div class="space-x-2">
+                    <button onclick="switchView('list')" id="btnViewList" class="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700">列表</button>
+                    <button onclick="switchView('detail')" id="btnViewDetail" class="px-3 py-1 bg-gray-600 text-white text-sm rounded hover:bg-gray-700">详情</button>
+                    <button onclick="toggleFormat()" id="btnFormat" class="px-3 py-1 bg-gray-600 text-white text-sm rounded hover:bg-gray-700">格式化</button>
+                </div>
+            </div>
+            <div id="resultContainer" class="bg-gray-900 text-gray-300 p-4 rounded-lg h-96 overflow-auto font-mono text-xs">
+                <div class="text-gray-500">获取数据后显示完整返回...</div>
+            </div>
+        </div>
+        
+        <!-- SDS 与 Cloudflare 数据表映射 -->
+        <div class="bg-gray-800 rounded-lg shadow-lg p-6 mt-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold text-white">🗂️ SDS 与 Cloudflare D1 数据表映射</h2>
+                <button onclick="toggleMapping()" id="btnToggleMapping" class="px-3 py-1 bg-purple-600 text-white text-sm rounded hover:bg-purple-700">收起</button>
+            </div>
+            <div id="mappingContainer" class="overflow-auto">
+                <!-- Products 表映射 -->
+                <div class="mb-6">
+                    <h3 class="text-white font-semibold mb-2">📦 products 表 (POD 产品)</h3>
+                    <table class="mapping-table w-full text-sm">
+                        <thead>
+                            <tr>
+                                <th>SDS API 字段</th>
+                                <th>数据库字段</th>
+                                <th>类型</th>
+                                <th>说明</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-gray-300">
+                            <tr><td>id</td><td>product_id</td><td>TEXT</td><td>SDS 产品ID</td></tr>
+                            <tr><td>name</td><td>title</td><td>TEXT</td><td>产品名称</td></tr>
+                            <tr><td>-</td><td>title_en</td><td>TEXT</td><td>英文名称</td></tr>
+                            <tr><td>description</td><td>description</td><td>TEXT</td><td>产品描述</td></tr>
+                            <tr><td>base_price</td><td>price</td><td>REAL</td><td>销售价格</td></tr>
+                            <tr><td>-</td><td>compare_at_price</td><td>REAL</td><td>原价</td></tr>
+                            <tr><td>currency</td><td>currency</td><td>TEXT</td><td>货币单位 (USD)</td></tr>
+                            <tr><td>category_name</td><td>category</td><td>TEXT</td><td>分类名称</td></tr>
+                            <tr><td>category_id</td><td>category_id</td><td>INTEGER</td><td>SDS 分类ID</td></tr>
+                            <tr><td>main_image / images</td><td>thumbnail / main_image</td><td>TEXT</td><td>产品主图</td></tr>
+                            <tr><td>-</td><td>images</td><td>TEXT</td><td>图片JSON数组</td></tr>
+                            <tr><td>-</td><td>tags</td><td>TEXT</td><td>产品标签</td></tr>
+                            <tr><td>specs</td><td>features</td><td>TEXT</td><td>产品特性</td></tr>
+                            <tr><td>-</td><td>spu_code</td><td>TEXT</td><td>SPU编码</td></tr>
+                            <tr><td>-</td><td>sku</td><td>TEXT</td><td>SKU</td></tr>
+                            <tr><td>-</td><td>vendor</td><td>TEXT</td><td>供应商</td></tr>
+                            <tr><td>-</td><td>pod_designer</td><td>TEXT</td><td>POD设计师</td></tr>
+                            <tr><td>variants</td><td>variants</td><td>TEXT</td><td>变体JSON数组</td></tr>
+                            <tr><td>print_areas</td><td>print_areas</td><td>TEXT</td><td>打印区域JSON</td></tr>
+                            <tr><td>templates</td><td>templates</td><td>TEXT</td><td>模板JSON数组</td></tr>
+                            <tr><td>materials</td><td>materials</td><td>TEXT</td><td>材质JSON数组</td></tr>
+                            <tr><td>weight</td><td>weight</td><td>REAL</td><td>重量</td></tr>
+                            <tr><td>dimensions</td><td>dimensions</td><td>TEXT</td><td>尺寸JSON</td></tr>
+                            <tr><td>-</td><td>status</td><td>TEXT</td><td>状态 (active/inactive)</td></tr>
+                            <tr><td>-</td><td>factory_code</td><td>TEXT</td><td>工厂代码 (sds)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- sds_config 表映射 -->
+                <div class="mb-6">
+                    <h3 class="text-white font-semibold mb-2">⚙️ sds_config 表 (API配置)</h3>
+                    <table class="mapping-table w-full text-sm">
+                        <thead>
+                            <tr>
+                                <th>配置项</th>
+                                <th>数据库字段</th>
+                                <th>值</th>
+                                <th>说明</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-gray-300">
+                            <tr><td>app_id</td><td>app_id</td><td>d6397q2ctpqz4k8eqdp8d8y48uo0dmxn</td><td>SDS应用ID</td></tr>
+                            <tr><td>app_secret</td><td>app_secret</td><td>******</td><td>SDS应用密钥</td></tr>
+                            <tr><td>merchant_no</td><td>merchant_no</td><td>Pandagooo</td><td>商户号</td></tr>
+                            <tr><td>api_base</td><td>api_base</td><td>https://merchantapi.sdspod.com</td><td>API基础URL</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Cloudflare D1 表结构 -->
+                <div class="mb-6">
+                    <h3 class="text-white font-semibold mb-2">☁️ Cloudflare D1 数据库表</h3>
+                    <table class="mapping-table w-full text-sm">
+                        <thead>
+                            <tr>
+                                <th>表名</th>
+                                <th>说明</th>
+                                <th>主键</th>
+                                <th>索引</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-gray-300">
+                            <tr><td>accounts</td><td>用户账户</td><td>id (AUTOINCREMENT)</td><td>email, role, external_id</td></tr>
+                            <tr><td>products</td><td>POD产品</td><td>id (AUTOINCREMENT)</td><td>product_id, factory, category, status</td></tr>
+                            <tr><td>designs</td><td>设计成品</td><td>id (AUTOINCREMENT)</td><td>artist_id, factory, status</td></tr>
+                            <tr><td>product_shoplazza_mapping</td><td>Shoplazza映射</td><td>id (AUTOINCREMENT)</td><td>end_product_id, shoplazza_product_id</td></tr>
+                            <tr><td>images</td><td>图片资源</td><td>id (AUTOINCREMENT)</td><td>type, entity_id</td></tr>
+                            <tr><td>tags</td><td>标签系统</td><td>id (AUTOINCREMENT)</td><td>name, type</td></tr>
+                            <tr><td>entity_tags</td><td>实体标签关联</td><td>id (AUTOINCREMENT)</td><td>entity_type+entity_id, tag_id</td></tr>
+                            <tr><td>user_favorites</td><td>用户收藏</td><td>id (AUTOINCREMENT)</td><td>user_id, entity_type+entity_id</td></tr>
+                            <tr><td>config</td><td>配置表</td><td>id (AUTOINCREMENT)</td><td>-</td></tr>
+                            <tr><td>collections</td><td>集合/专辑</td><td>id (AUTOINCREMENT)</td><td>-</td></tr>
+                            <tr><td>collection_items</td><td>集合项</td><td>id (AUTOINCREMENT)</td><td>collection_id</td></tr>
+                            <tr><td>sds_config</td><td>SDS API配置</td><td>id (AUTOINCREMENT)</td><td>status</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- 同步流程 -->
+                <div>
+                    <h3 class="text-white font-semibold mb-2">🔄 SDS 数据同步流程</h3>
+                    <div class="bg-gray-900 rounded-lg p-4 text-gray-300 text-sm">
+                        <p class="mb-2"><span class="text-blue-400">1. 调用 /api/sync/sds-products-library</span> → 获取产品列表 (page, size)</p>
+                        <p class="mb-2"><span class="text-blue-400">2. 调用 /api/sync/sds-products-detail</span> → 获取单个产品详情 (id)</p>
+                        <p class="mb-2"><span class="text-green-400">3. 解析 SDS API 响应</span> → 字段映射到 products 表</p>
+                        <p class="mb-2"><span class="text-yellow-400">4. 存储到 Cloudflare D1</span> → INSERT/UPDATE products</p>
+                        <p><span class="text-purple-400">5. 可选同步到 Shoplazza</span> → product_shoplazza_mapping</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = location.hostname === 'localhost' ? 'http://localhost:8787' : '';
+        let isFormatted = true;
+        let currentView = 'list';
+        let listResult = null;
+        let detailResult = null;
+
+        function log(msg, color = '#4ade80') {
+            const container = document.getElementById('logContainer');
+            const time = new Date().toLocaleTimeString();
+            container.innerHTML += `<div style="color:${color}">[${time}] ${msg}</div>`;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function clearLog() {
+            document.getElementById('logContainer').innerHTML = '<div class="text-gray-500">日志已清空...</div>';
+        }
+
+        function highlightJSON(str) {
+            return str
+                .replace(/&/g, '&')
+                .replace(/</g, '<')
+                .replace(/>/g, '>')
+                .replace(/"([^"]+)":/g, '<span class="json-key">"$1"</span>:')
+                .replace(/: "([^"]+)"/g, ': <span class="json-string">"$1"</span>')
+                .replace(/: (\d+\.?\d*)/g, ': <span class="json-number">$1</span>')
+                .replace(/: (true|false)/g, ': <span class="json-boolean">$1</span>')
+                .replace(/: (null)/g, ': <span class="json-boolean">$1</span>');
+        }
+
+        function formatJSON(data) {
+            if (!data) return '';
+            return highlightJSON(JSON.stringify(data, null, 2));
+        }
+
+        function formatRaw(data) {
+            if (!data) return '';
+            return JSON.stringify(data, null, 2);
+        }
+
+        function toggleFormat() {
+            isFormatted = !isFormatted;
+            updateResultView();
+        }
+        
+        function toggleMapping() {
+            const container = document.getElementById('mappingContainer');
+            const btn = document.getElementById('btnToggleMapping');
+            if (container.style.display === 'none') {
+                container.style.display = 'block';
+                btn.textContent = '收起';
+                btn.className = 'px-3 py-1 bg-purple-600 text-white text-sm rounded hover:bg-purple-700';
+            } else {
+                container.style.display = 'none';
+                btn.textContent = '展开';
+                btn.className = 'px-3 py-1 bg-gray-600 text-white text-sm rounded hover:bg-gray-700';
+            }
+        }
+
+        function switchView(view) {
+            currentView = view;
+            document.getElementById('btnViewList').className = view === 'list' ? 'px-3 py-1 bg-blue-600 text-white text-sm rounded' : 'px-3 py-1 bg-gray-600 text-white text-sm rounded hover:bg-gray-700';
+            document.getElementById('btnViewDetail').className = view === 'detail' ? 'px-3 py-1 bg-green-600 text-white text-sm rounded' : 'px-3 py-1 bg-gray-600 text-white text-sm rounded hover:bg-gray-700';
+            updateResultView();
+        }
+
+        function updateResultView() {
+            const container = document.getElementById('resultContainer');
+            let data = currentView === 'list' ? listResult : detailResult;
+            
+            if (!data) {
+                container.innerHTML = '<div class="text-gray-500">暂无数据...</div>';
+                return;
+            }
+            
+            container.innerHTML = isFormatted ? formatJSON(data) : formatRaw(data);
+        }
+
+        async function fetchList() {
+            const page = parseInt(document.getElementById('listPage').value) || 1;
+            const size = parseInt(document.getElementById('listSize').value) || 5;
+            
+            document.getElementById('btnFetchList').disabled = true;
+            log(`获取商品列表 (Page: ${page}, Size: ${size})...`, '#60a5fa');
+            
+            try {
+                const res = await fetch(`${API_BASE}/api/sync/sds-products-library`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ page, size })
+                });
+                
+                log(`响应状态: ${res.status} ${res.statusText}`, '#fbbf24');
+                
+                if (!res.ok) {
+                    log(`❌ HTTP 错误: ${res.status}`, '#f87171');
+                    // 显示错误页面
+                    listResult = { success: false, error: `HTTP ${res.status}: ${res.statusText}`, page, size };
+                    updateResultView();
+                    document.getElementById('btnFetchList').disabled = false;
+                    return;
+                }
+                
+                const text = await res.text();
+                log(`响应内容: ${text.substring(0, 100)}...`, '#fbbf24');
+                
+                if (!text.trim()) {
+                    log('❌ 响应为空', '#f87171');
+                    listResult = { success: false, error: '响应为空', page, size };
+                    updateResultView();
+                    document.getElementById('btnFetchList').disabled = false;
+                    return;
+                }
+                
+                try {
+                    listResult = JSON.parse(text);
+                } catch (e) {
+                    log(`❌ JSON 解析错误: ${e.message}`, '#f87171');
+                    listResult = { success: false, error: `JSON解析错误: ${e.message}`, raw: text, page, size };
+                    updateResultView();
+                    document.getElementById('btnFetchList').disabled = false;
+                    return;
+                }
+                
+                updateResultView();
+                log(`✅ 获取成功`, '#4ade80');
+                
+                // 渲染列表
+                const listEl = document.getElementById('productList');
+                listEl.innerHTML = '';
+                
+                if (listResult.success && listResult.data && listResult.data.length > 0) {
+                    const products = listResult.data;
+                    log(`📦 共 ${products.length} 个商品`, '#fbbf24');
+                    
+                    products.forEach((p, idx) => {
+                        const id = p.id || p.spu_id || p.sku || `item-${idx}`;
+                        const name = p.name || p.title || p.product_name || '未命名';
+                        const div = document.createElement('div');
+                        div.className = 'p-2 bg-gray-700 rounded cursor-pointer hover:bg-gray-600 transition-colors';
+                        div.innerHTML = `<div class="text-white text-sm truncate">${idx + 1}. ${name}</div><div class="text-gray-400 text-xs">ID: ${id}</div>`;
+                        div.onclick = () => selectProduct(p);
+                        listEl.appendChild(div);
+                    });
+                    
+                    // 自动选择第一个
+                    if (products.length > 0) {
+                        selectProduct(products[0]);
+                        log(`✓ 已选择第一个商品: ${products[0].id || products[0].sku}`, '#60a5fa');
+                    }
+                } else {
+                    log(`⚠️ 无数据或失败: ${listResult.error || '未知错误'}`, '#fbbf24');
+                    listEl.innerHTML = `<div class="text-yellow-400 text-sm">${listResult.error || '暂无数据'}</div>`;
+                }
+                
+            } catch (e) {
+                log(`❌ 请求异常: ${e.message}`, '#f87171');
+                listResult = { success: false, error: e.message, page, size };
+                updateResultView();
+            }
+            
+            document.getElementById('btnFetchList').disabled = false;
+        }
+
+        function selectProduct(product) {
+            const id = product.id || product.spu_id || product.sku;
+            document.getElementById('productId').value = id;
+            document.getElementById('currentProduct').textContent = id;
+            log(`📌 选择商品: ${id}`, '#fbbf24');
+        }
+
+        async function fetchDetail() {
+            const id = document.getElementById('productId').value.trim();
+            if (!id) {
+                log('❌ 请先输入或选择商品ID', '#f87171');
+                return;
+            }
+            
+            document.getElementById('btnFetchDetail').disabled = true;
+            log(`获取商品详情: ${id}...`, '#60a5fa');
+            
+            try {
+                const res = await fetch(`${API_BASE}/api/sync/sds-products-detail`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id })
+                });
+                
+                detailResult = await res.json();
+                switchView('detail');
+                updateResultView();
+                
+                log(`✅ 获取详情成功`, '#4ade80');
+                
+                if (detailResult.success && detailResult.data) {
+                    log(`📦 详情数据已加载`, '#fbbf24');
+                } else {
+                    log(`❌ 获取失败: ${detailResult.error}`, '#f87171');
+                }
+                
+            } catch (e) {
+                log(`❌ 请求异常: ${e.message}`, '#f87171');
+            }
+            
+            document.getElementById('btnFetchDetail').disabled = false;
+        }
+    </script>
+</body>
+</html>

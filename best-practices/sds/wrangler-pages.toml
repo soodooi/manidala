@@ -1,0 +1,19 @@
+name = "sds-best-practice"
+compatibility_date = "2024-01-01"
+
+[build]
+command = "echo 'Static site - no build needed'"
+
+[site]
+bucket = "."
+
+# 排除不需要上传的文件
+exclude = [
+  "node_modules/",
+  ".git/",
+  ".vscode/",
+  "*.log",
+  "deploy*.bat",
+  "README.md",
+  "*.toml"
+]

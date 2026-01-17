@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 去背景 - ManiDala POD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .loading { animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .drop-zone { border: 2px dashed #6366f1; transition: all 0.3s; }
+    .drop-zone.dragover { border-color: #a855f7; background: rgba(168, 85, 247, 0.1); }
+    .checkerboard { 
+      background-image: linear-gradient(45deg, #808080 25%, transparent 25%), 
+                        linear-gradient(-45deg, #808080 25%, transparent 25%), 
+                        linear-gradient(45deg, transparent 75%, #808080 75%), 
+                        linear-gradient(-45deg, transparent 75%, #808080 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+      background-color: #a0a0a0;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 min-h-screen text-white">
+  <div class="container mx-auto px-4 py-8 max-w-5xl">
+    <!-- Header -->
+    <div class="text-center mb-8">
+      <a href="index.html" class="text-gray-400 hover:text-white text-sm mb-4 inline-block">← 返回图片系统</a>
+      <h1 class="text-4xl font-bold mb-2">✂️ AI 去背景</h1>
+      <p class="text-gray-400">一键移除图片背景，生成透明 PNG</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- 左侧：上传区域 -->
+      <div class="space-y-6">
+        <div class="bg-gray-800 rounded-xl p-6">
+          <h2 class="text-xl font-bold mb-4">📷 上传图片</h2>
+          
+          <div id="drop-zone" class="drop-zone rounded-lg p-8 text-center cursor-pointer">
+            <div id="preview-container" class="hidden">
+              <img id="preview-image" class="max-h-64 mx-auto rounded-lg mb-2" />
+              <button onclick="clearImage()" class="text-sm text-red-400 hover:text-red-300">✕ 清除</button>
+            </div>
+            <div id="upload-prompt">
+              <div class="text-5xl mb-2">🖼️</div>
+              <p class="text-gray-400">拖拽图片到这里，或点击选择</p>
+              <p class="text-sm text-gray-500 mt-1">支持 JPG, PNG, WebP</p>
+            </div>
+            <input type="file" id="file-input" accept="image/*" class="hidden" />
+          </div>
+
+          <button onclick="removeBackground()" id="remove-btn" 
+            class="w-full mt-6 py-4 bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 rounded-xl font-bold text-lg transition">
+            ✂️ 去除背景
+          </button>
+          
+          <p class="text-xs text-gray-500 mt-4 text-center">
+            使用 Replicate API (lucataco/remove-bg)，约 $0.0003/次
+          </p>
+        </div>
+
+        <!-- 使用说明 -->
+        <div class="bg-blue-900/50 rounded-lg p-4 text-sm">
+          <h4 class="font-semibold mb-2">💡 最佳效果</h4>
+          <ul class="list-disc list-inside text-gray-300 space-y-1">
+            <li>主体清晰、与背景有明显区分</li>
+            <li>光线充足的照片</li>
+            <li>产品图、人像、动物效果最好</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 右侧：结果区域 -->
+      <div class="space-y-6">
+        <div class="bg-gray-800 rounded-xl p-6 min-h-[400px]">
+          <h2 class="text-xl font-bold mb-4">🖼️ 处理结果</h2>
+          <div id="result-container" class="text-center">
+            <div id="result-placeholder" class="text-gray-500 py-16">
+              <div class="text-5xl mb-4">✂️</div>
+              <p>上传图片后点击去除背景</p>
+            </div>
+            <div id="result-loading" class="hidden py-16">
+              <div class="text-5xl mb-4 loading">⏳</div>
+              <p class="text-green-400">AI 正在处理...</p>
+              <p class="text-sm text-gray-500 mt-2">通常需要 2-5 秒</p>
+            </div>
+            <div id="result-image-container" class="hidden">
+              <!-- 棋盘格背景显示透明效果 -->
+              <div class="checkerboard rounded-lg p-2 inline-block">
+                <img id="result-image" class="max-h-80 rounded" />
+              </div>
+              <div class="mt-4 flex justify-center gap-4">
+                <button onclick="downloadResult()" class="px-6 py-2 bg-green-600 hover:bg-green-700 rounded-lg">
+                  💾 下载 PNG
+                </button>
+                <button onclick="removeBackground()" class="px-6 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg">
+                  🔄 重新处理
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 处理信息 -->
+        <div id="process-info" class="bg-gray-800 rounded-xl p-6 hidden">
+          <h2 class="text-xl font-bold mb-4">📊 处理信息</h2>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between">
+              <span class="text-gray-400">处理时间:</span>
+              <span id="info-time" class="text-green-400">-</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-400">原图大小:</span>
+              <span id="info-original-size" class="text-blue-400">-</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'https://manidala-image.soodooi2018.workers.dev';
+    
+    let selectedFile = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupDropZone();
+    });
+
+    function setupDropZone() {
+      const dropZone = document.getElementById('drop-zone');
+      const fileInput = document.getElementById('file-input');
+
+      dropZone.addEventListener('click', () => fileInput.click());
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+      });
+      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        const file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith('image/')) handleFile(file);
+      });
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files[0]) handleFile(e.target.files[0]);
+      });
+    }
+
+    function handleFile(file) {
+      selectedFile = file;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById('preview-image').src = e.target.result;
+        document.getElementById('preview-container').classList.remove('hidden');
+        document.getElementById('upload-prompt').classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearImage() {
+      selectedFile = null;
+      document.getElementById('preview-container').classList.add('hidden');
+      document.getElementById('upload-prompt').classList.remove('hidden');
+      document.getElementById('file-input').value = '';
+    }
+
+    async function removeBackground() {
+      if (!selectedFile) {
+        alert('请先上传图片');
+        return;
+      }
+
+      const btn = document.getElementById('remove-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loading">⏳ 处理中...</span>';
+      
+      showLoading();
+      const startTime = Date.now();
+
+      const formData = new FormData();
+      formData.append('image', selectedFile);
+
+      try {
+        const response = await fetch(`${API_BASE}/api/images/remove-bg`, {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await response.json();
+        const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+
+        if (data.code === 200 && data.data?.image) {
+          showResult(data.data, elapsed);
+        } else {
+          alert(`处理失败: ${data.error || data.msg}`);
+          showPlaceholder();
+        }
+      } catch (err) {
+        alert(`请求失败: ${err.message}`);
+        showPlaceholder();
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '✂️ 去除背景';
+      }
+    }
+
+    function showLoading() {
+      document.getElementById('result-placeholder').classList.add('hidden');
+      document.getElementById('result-loading').classList.remove('hidden');
+      document.getElementById('result-image-container').classList.add('hidden');
+      document.getElementById('process-info').classList.add('hidden');
+    }
+
+    function showPlaceholder() {
+      document.getElementById('result-placeholder').classList.remove('hidden');
+      document.getElementById('result-loading').classList.add('hidden');
+      document.getElementById('result-image-container').classList.add('hidden');
+    }
+
+    function showResult(data, elapsed) {
+      document.getElementById('result-placeholder').classList.add('hidden');
+      document.getElementById('result-loading').classList.add('hidden');
+      document.getElementById('result-image-container').classList.remove('hidden');
+      document.getElementById('result-image').src = data.image;
+      
+      // 显示处理信息
+      document.getElementById('process-info').classList.remove('hidden');
+      document.getElementById('info-time').textContent = `${elapsed} 秒`;
+      document.getElementById('info-original-size').textContent = selectedFile ? 
+        `${(selectedFile.size / 1024).toFixed(1)} KB` : '-';
+    }
+
+    function downloadResult() {
+      const img = document.getElementById('result-image');
+      const link = document.createElement('a');
+      link.download = `no-bg-${Date.now()}.png`;
+      link.href = img.src;
+      link.click();
+    }
+  </script>
+</body>
+</html>

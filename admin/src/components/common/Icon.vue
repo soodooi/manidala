@@ -9,7 +9,8 @@ import {
   Sparkles, Settings, LogOut, Search, Bell,
   Plus, Edit, Trash2, Eye, Upload, Download,
   RefreshCw, ChevronLeft, ChevronRight, Check, X,
-  BarChart3, TrendingUp, DollarSign, Filter, MoreHorizontal
+  BarChart3, TrendingUp, DollarSign, Filter, MoreHorizontal,
+  Database, Layers, FileText, Image, Clock, Box, List, Loader, CheckCircle, Percent
 } from 'lucide-vue-next';
 
 interface Props {
@@ -50,6 +51,16 @@ const iconMap: Record<string, any> = {
   'dollar-sign': DollarSign,
   filter: Filter,
   'more-horizontal': MoreHorizontal,
+  database: Database,
+  layers: Layers,
+  'file-text': FileText,
+  image: Image,
+  clock: Clock,
+  box: Box,
+  list: List,
+  loader: Loader,
+  'check-circle': CheckCircle,
+  percent: Percent,
 };
 
 const icon = computed(() => iconMap[props.name] || Home);

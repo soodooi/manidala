@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>成品列表测试 - ManiDala</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-main: #f8f9fa;
+      --border-color: #d6d8db;
+      --text-color: #1a1b1f;
+      --accent-color: #60a5fa;
+    }
+    
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-color);
+      font-family: system-ui, sans-serif;
+    }
+    
+    .design-card {
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      transition: all 0.2s ease;
+      border: 1px solid var(--border-color);
+    }
+    
+    .design-card:hover {
+      box-shadow: 0 4px 12px rgba(96, 165, 250, 0.15);
+      transform: translateY(-2px);
+    }
+    
+    .design-image {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      background: #f3f4f6;
+    }
+    
+    .design-info {
+      padding: 12px;
+    }
+    
+    .design-title {
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.4;
+      margin-bottom: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    
+    .design-price {
+      font-size: 16px;
+      color: var(--accent-color);
+      font-weight: 600;
+    }
+    
+    .design-meta {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+    
+    .artist-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f3f4f6;
+    }
+    
+    .artist-avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #e5e7eb;
+    }
+    
+    .artist-name {
+      font-size: 11px;
+      color: #6b7280;
+    }
+    
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 500;
+      margin-right: 4px;
+    }
+    
+    .badge-status {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    
+    .badge-draft {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    
+    .badge-archived {
+      background: #e5e7eb;
+      color: #374151;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #6b7280;
+    }
+    
+    .error {
+      background: #fee2e2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 12px;
+      border-radius: 8px;
+      margin: 20px;
+    }
+    
+    .filter-bar {
+      background: white;
+      padding: 16px 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border-color);
+    }
+    
+    .filter-btn {
+      padding: 8px 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: white;
+      color: var(--text-color);
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+    
+    .filter-btn:hover {
+      border-color: var(--accent-color);
+      color: var(--accent-color);
+    }
+    
+    .filter-btn.active {
+      background: var(--accent-color);
+      color: white;
+      border-color: var(--accent-color);
+    }
+  </style>
+</head>
+<body>
+  <div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold mb-2">成品列表测试</h1>
+      <p class="text-gray-600">测试从 Cloudflare D1 数据库读取 end_products 数据（包含 SPU、Artist、Account）</p>
+    </div>
+
+    <!-- API 配置 -->
+    <div class="bg-white p-4 rounded-lg border border-gray-300 mb-6">
+      <h3 class="font-semibold mb-3">推荐系统 API 配置</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">推荐 API 地址</label>
+          <input 
+            type="text" 
+            id="apiUrl" 
+            value="https://manidala-recommendation.soodooi2018.workers.dev/api/recommendations"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+          >
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">推荐场景</label>
+          <select 
+            id="scene" 
+            class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+          >
+            <option value="homepage_designs">首页成品</option>
+            <option value="designer_designs">设计器成品</option>
+            <option value="store_designs">商店成品</option>
+            <option value="related_designs">相关成品</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">推荐数量</label>
+          <input 
+            type="number" 
+            id="pageSize" 
+            value="20"
+            min="1"
+            max="100"
+            class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+          >
+        </div>
+      </div>
+      <div class="mt-3">
+        <label class="block text-sm font-medium mb-1">Session ID（可选）</label>
+        <input 
+          type="text" 
+          id="sessionId" 
+          placeholder="留空将自动生成"
+          class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm"
+        >
+      </div>
+      <div class="mt-3 flex gap-2">
+        <button 
+          onclick="loadDesigns()" 
+          class="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 text-sm font-medium"
+        >
+          获取推荐成品
+        </button>
+        <button 
+          onclick="toggleDebug()" 
+          class="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 text-sm font-medium"
+        >
+          切换调试信息
+        </button>
+      </div>
+    </div>
+
+    <!-- 筛选栏 -->
+    <div class="filter-bar">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-sm font-medium mr-2">状态:</span>
+        <button class="filter-btn active" onclick="filterByStatus(this, 'all')">全部</button>
+        <button class="filter-btn" onclick="filterByStatus(this, 'active')">已发布</button>
+        <button class="filter-btn" onclick="filterByStatus(this, 'draft')">草稿</button>
+        <button class="filter-btn" onclick="filterByStatus(this, 'archived')">已归档</button>
+      </div>
+    </div>
+
+    <!-- 统计信息 -->
+    <div class="bg-white p-4 rounded-lg border border-gray-300 mb-6">
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-4 text-center">
+        <div>
+          <div class="text-2xl font-bold text-blue-600" id="totalCount">0</div>
+          <div class="text-sm text-gray-600">总成品数</div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-green-600" id="activeCount">0</div>
+          <div class="text-sm text-gray-600">已发布</div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-yellow-600" id="draftCount">0</div>
+          <div class="text-sm text-gray-600">草稿</div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-purple-600" id="artistCount">0</div>
+          <div class="text-sm text-gray-600">设计师数</div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-orange-600" id="displayCount">0</div>
+          <div class="text-sm text-gray-600">当前显示</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 调试信息 -->
+    <div id="debugInfo" class="bg-gray-900 text-gray-100 p-4 rounded-lg mb-6 font-mono text-xs overflow-auto max-h-96" style="display: none;">
+      <div class="flex justify-between items-center mb-2">
+        <span class="font-bold">调试信息</span>
+        <button onclick="toggleDebug()" class="text-gray-400 hover:text-white">关闭</button>
+      </div>
+      <pre id="debugContent"></pre>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading" class="loading">
+      <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+      <p class="mt-2">加载中...</p>
+    </div>
+
+    <!-- Error -->
+    <div id="error" class="error" style="display: none;"></div>
+
+    <!-- 成品网格 -->
+    <div id="designGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+      <!-- 成品卡片将在这里动态生成 -->
+    </div>
+
+    <!-- 空状态 -->
+    <div id="emptyState" class="text-center py-12" style="display: none;">
+      <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+      </svg>
+      <h3 class="mt-2 text-sm font-medium text-gray-900">没有找到成品</h3>
+      <p class="mt-1 text-sm text-gray-500">请尝试调整筛选条件</p>
+    </div>
+  </div>
+
+  <script>
+    let allDesigns = [];
+    let filteredDesigns = [];
+    let currentFilters = {
+      status: 'all'
+    };
+
+    // 生成或获取 session ID
+    function getSessionId() {
+      let sessionId = document.getElementById('sessionId').value;
+      if (!sessionId) {
+        sessionId = localStorage.getItem('manidala_session_id');
+        if (!sessionId) {
+          sessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+          localStorage.setItem('manidala_session_id', sessionId);
+        }
+        document.getElementById('sessionId').value = sessionId;
+      }
+      return sessionId;
+    }
+
+    // 加载成品（从推荐系统）
+    async function loadDesigns() {
+      const apiUrl = document.getElementById('apiUrl').value;
+      const scene = document.getElementById('scene').value;
+      const limit = document.getElementById('pageSize').value;
+      const sessionId = getSessionId();
+      const loading = document.getElementById('loading');
+      const error = document.getElementById('error');
+      const grid = document.getElementById('designGrid');
+
+      loading.style.display = 'block';
+      error.style.display = 'none';
+      grid.innerHTML = '';
+
+      try {
+        // 调用推荐系统API
+        const params = new URLSearchParams({
+          session_id: sessionId,
+          type: 'design',
+          scene: scene,
+          limit: limit,
+          strategy: 'mixed' // 混合推荐策略
+        });
+
+        const response = await fetch(`${apiUrl}?${params}`);
+        
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        console.log('推荐系统 API Response:', data);
+        
+        // 更新调试信息
+        updateDebugInfo(data);
+
+        // 处理不同的响应格式
+        let items = [];
+        if (data.ok && data.data) {
+          // 格式1: { ok: true, data: { items: [...] } }
+          if (data.data.items) {
+            items = data.data.items;
+          }
+          // 格式2: { ok: true, data: [...] }
+          else if (Array.isArray(data.data)) {
+            items = data.data;
+          }
+          // 格式3: { ok: true, data: { recommendations: [...] } }
+          else if (data.data.recommendations) {
+            items = data.data.recommendations;
+          }
+        }
+        // 格式4: 直接返回数组
+        else if (Array.isArray(data)) {
+          items = data;
+        }
+
+        if (items.length > 0) {
+          allDesigns = items;
+          applyFilters();
+          updateStats();
+          
+          // 显示推荐信息
+          if (data.data && data.data.strategy) {
+            console.log('推荐策略:', data.data.strategy);
+          }
+        } else {
+          throw new Error(data.error || '没有返回数据，请检查API响应格式');
+        }
+      } catch (err) {
+        console.error('加载失败:', err);
+        error.textContent = `加载失败: ${err.message}`;
+        error.style.display = 'block';
+        document.getElementById('emptyState').style.display = 'block';
+      } finally {
+        loading.style.display = 'none';
+      }
+    }
+
+    // 更新调试信息
+    function updateDebugInfo(data) {
+      const debugContent = document.getElementById('debugContent');
+      if (debugContent) {
+        debugContent.textContent = JSON.stringify(data, null, 2);
+      }
+    }
+
+    // 切换调试信息
+    function toggleDebug() {
+      const debugInfo = document.getElementById('debugInfo');
+      debugInfo.style.display = debugInfo.style.display === 'none' ? 'block' : 'none';
+    }
+
+    // 应用筛选
+    function applyFilters() {
+      filteredDesigns = allDesigns.filter(design => {
+        // 状态筛选
+        if (currentFilters.status !== 'all') {
+          if (design.status !== currentFilters.status) return false;
+        }
+
+        return true;
+      });
+
+      renderDesigns();
+    }
+
+    // 渲染成品
+    function renderDesigns() {
+      const grid = document.getElementById('designGrid');
+      const emptyState = document.getElementById('emptyState');
+
+      if (filteredDesigns.length === 0) {
+        grid.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+      
+      grid.innerHTML = filteredDesigns.map(design => {
+        // 解析图片
+        let imageUrl = design.image_src || 'https://via.placeholder.com/300?text=No+Image';
+        if (design.images) {
+          try {
+            const images = typeof design.images === 'string' ? JSON.parse(design.images) : design.images;
+            if (Array.isArray(images) && images.length > 0) {
+              imageUrl = images[0].src || images[0];
+            }
+          } catch (e) {
+            console.error('解析图片失败:', e);
+          }
+        }
+
+        // 状态徽章
+        let statusBadge = '';
+        if (design.status === 'active') {
+          statusBadge = '<span class="badge badge-status">已发布</span>';
+        } else if (design.status === 'draft') {
+          statusBadge = '<span class="badge badge-draft">草稿</span>';
+        } else if (design.status === 'archived') {
+          statusBadge = '<span class="badge badge-archived">已归档</span>';
+        }
+
+        // 设计师信息
+        const artistName = design.artist_name || design.designer_name || '匿名设计师';
+        const artistAvatar = design.artist_avatar || '';
+
+        return `
+          <div class="design-card">
+            <img 
+              src="${imageUrl}" 
+              alt="${design.title || 'Untitled Design'}"
+              class="design-image"
+              onerror="this.src='https://via.placeholder.com/300?text=No+Image'"
+            >
+            <div class="design-info">
+              <div class="design-title" title="${design.title || 'Untitled Design'}">
+                ${design.title || 'Untitled Design'}
+              </div>
+              <div class="design-price">
+                ${design.currency || 'USD'} ${(design.price || 0).toFixed(2)}
+              </div>
+              <div class="design-meta">
+                <div class="mt-2">
+                  ${statusBadge}
+                </div>
+                <div class="mt-1 text-xs">
+                  ${design.base_product_id ? `SPU: ${design.base_product_id}` : 'SPU: N/A'}<br>
+                  ${design.shoplazza_id ? `Shoplazza: ${design.shoplazza_id.substring(0, 8)}...` : 'Shoplazza: N/A'}
+                </div>
+                <div class="artist-info">
+                  ${artistAvatar ? 
+                    `<img src="${artistAvatar}" class="artist-avatar" onerror="this.style.display='none'">` : 
+                    '<div class="artist-avatar"></div>'
+                  }
+                  <span class="artist-name">${artistName}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateStats();
+    }
+
+    // 更新统计
+    function updateStats() {
+      document.getElementById('totalCount').textContent = allDesigns.length;
+      document.getElementById('activeCount').textContent = allDesigns.filter(d => d.status === 'active').length;
+      document.getElementById('draftCount').textContent = allDesigns.filter(d => d.status === 'draft').length;
+      
+      // 统计设计师数量
+      const uniqueArtists = new Set(allDesigns.map(d => d.designer_id || d.artist_id).filter(Boolean));
+      document.getElementById('artistCount').textContent = uniqueArtists.size;
+      
+      document.getElementById('displayCount').textContent = filteredDesigns.length;
+    }
+
+    // 状态筛选
+    function filterByStatus(btn, status) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilters.status = status;
+      applyFilters();
+    }
+
+    // 页面加载时自动加载成品
+    window.onload = () => {
+      loadDesigns();
+    };
+  </script>
+</body>
+</html>

@@ -1,1 +1,5 @@
+# Static HTML pages (must be before SPA fallback)
+/product-detail.html /product-detail.html 200
+
+# SPA fallback
 /* /index.html 200

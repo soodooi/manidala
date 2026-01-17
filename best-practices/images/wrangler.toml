@@ -1,0 +1,17 @@
+name = "image-best-practice"
+main = "worker.js"
+compatibility_date = "2024-01-01"
+
+[vars]
+SERVICE_NAME = "ManiDala Image System Best Practice"
+API_BASE = "https://manidala-image.soodooi2018.workers.dev"
+
+# 路由配置 (Workers)
+# [[routes]]
+# pattern = "image-best-practice.manidala.workers.dev/*"
+# zone_name = "manidala.workers.dev"
+
+# 自定义域名
+# [[custom_domains]]
+# pattern = "image-test.manidala.com"
+# zone_name = "manidala.com"

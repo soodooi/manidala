@@ -65,7 +65,7 @@ interface Props {
   width?: string | number;
   closable?: boolean;
   maskClosable?: boolean;
-  size?: 'small' | 'medium' | 'large';
+  size?: 'small' | 'medium' | 'large' | 'xlarge' | 'full';
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -84,6 +84,8 @@ const sizeClass = computed(() => {
     small: 'w-full max-w-sm',
     medium: 'w-full max-w-lg',
     large: 'w-full max-w-2xl',
+    xlarge: 'w-full max-w-5xl',
+    full: 'w-full max-w-[95vw]',
   };
   return sizes[props.size];
 });

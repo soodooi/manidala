@@ -1,30 +1,40 @@
-# ManiDala Cloudflare Workers 通用配置模板 无需修改
+# ManiDala Recommendation Worker Config
 name = "manidala-recommendation"
 main = "src/index.js"
 compatibility_date = "2024-07-04"
 compatibility_flags = ["nodejs_compat"]
 
-# 环境变量
+# Routes (uncomment for custom domain)
+# [[routes]]
+# pattern = "rec.manidala.com/*"
+# zone_name = "manidala.com"
+
 [vars]
 WORKER_NAME = "manidala-recommendation"
 
-# D1数据库绑定
+# AI 绑定 (Cloudflare Workers AI)
+[ai]
+binding = "AI"
+
+# D1数据库绑定 (共享同一个数据库)
 [[d1_databases]]
 binding = "DB"
 database_name = "manidala-db"
 database_id = "9aa23fdd-5100-413d-94d7-448c709e5abc"
 
-# R2存储桶绑定
-[[r2_buckets]]
-binding = "R2_BUCKET"
-bucket_name = "manidala-images"
-
-# Vectorize向量库绑定
+# Vectorize向量库绑定 (共享同一个索引)
 [[vectorize]]
 binding = "VECTORIZE"
 index_name = "manidala-image-index"
 
-# AI模型绑定
-[[ai_models]]
-binding = "AI"
-model_name = "@cf/meta/clip-vit-base-patch32"
+# Cron 触发器 (定时更新热门榜单)
+[[triggers]]
+crons = ["0 */1 * * *"]  # 每小时执行一次
+
+# KV 存储 (可选，用于缓存)
+# [[kv_namespaces]]
+# binding = "CACHE"
+# id = "your-kv-namespace-id"
+
+# Secrets (使用 wrangler secret put 设置)
+# 暂无需要的密钥

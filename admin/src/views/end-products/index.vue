@@ -3,189 +3,77 @@
     <!-- Header -->
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-4">
-        <div class="relative">
-          <Icon name="search" size="sm" color="muted" class="absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            v-model="search"
-            type="text"
-            placeholder="搜索成品..."
-            class="input pl-10 w-64"
-          />
+        <div class="text-sm text-slate-600">
+          <span class="font-semibold text-slate-800">{{ pagination.total }}</span> / <span class="text-primary-600">{{ shoplazzaTotal }}</span> products
         </div>
-        <select v-model="status" class="input w-32">
-          <option value="">全部状态</option>
-          <option value="0">待审核</option>
-          <option value="1">已上架</option>
-          <option value="2">已下架</option>
+        <select v-model="filters.status" class="input w-32" @change="loadData">
+          <option value="">All Status</option>
+          <option value="active">Active</option>
+          <option value="draft">Draft</option>
+          <option value="archived">Archived</option>
         </select>
-        <select v-model="designer" class="input w-32">
-          <option value="">全部设计师</option>
-          <option value="1">设计师A</option>
-          <option value="2">设计师B</option>
-          <option value="3">设计师C</option>
+        <select v-model="filters.vendor" class="input w-32" @change="loadData">
+          <option value="">All Vendors</option>
+          <option v-for="v in vendors" :key="v" :value="v">{{ v }}</option>
         </select>
       </div>
       <div class="flex items-center gap-3">
-        <button 
-          class="btn btn-secondary"
-          :disabled="syncing"
-          @click="showSyncDialog = true"
-        >
+        <button class="btn btn-secondary" :disabled="syncing" @click="showSyncDialog = true">
           <Icon name="refresh-cw" size="sm" :class="{ 'animate-spin': syncing }" />
-          同步Shoplazza
+          Sync Shoplazza
         </button>
         <button class="btn btn-primary">
           <Icon name="plus" size="sm" />
-          添加成品
+          Add Product
         </button>
       </div>
     </div>
 
-    <!-- Sync Status Banner -->
-    <div v-if="syncStatus.lastSyncAt" class="glass-card p-4 rounded-xl flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center">
-          <Icon name="check" size="md" color="primary" />
-        </div>
-        <div>
-          <p class="text-sm font-medium text-slate-700">
-            最后同步: {{ formatDate(syncStatus.lastSyncAt) }}
-          </p>
-          <p class="text-xs text-slate-500">
-            已同步 {{ syncStatus.syncedProducts }} / {{ syncStatus.totalProducts }} 个成品
-          </p>
-        </div>
-      </div>
-      <div class="w-48 h-2 bg-slate-100 rounded-full overflow-hidden">
-        <div 
-          class="h-full bg-gradient-to-r from-primary-500 to-primary-600 rounded-full transition-all duration-500"
-          :style="{ width: syncProgress + '%' }"
-        />
-      </div>
+    <!-- Batch Actions Bar -->
+    <div v-if="selectedIds.length > 0" class="glass-card px-4 py-3 rounded-lg flex items-center gap-4">
+      <span class="text-sm text-slate-600">Selected <strong>{{ selectedIds.length }}</strong> items</span>
+      <button class="btn btn-outline btn-sm" @click="handleBatchPublish">Publish</button>
+      <button class="btn btn-outline btn-sm" @click="handleBatchUnpublish">Unpublish</button>
+      <button class="btn btn-outline btn-sm" @click="selectedIds = []">Clear</button>
     </div>
 
-    <!-- End Products Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      <div
-        v-for="product in endProducts"
-        :key="product.id"
-        class="glass-card overflow-hidden hover-lift cursor-pointer"
-      >
-        <div class="relative">
-          <img
-            :src="product.thumbnail"
-            :alt="product.name"
-            class="w-full h-48 object-cover"
-          />
-          <span
-            class="absolute top-3 right-3 px-2.5 py-1 text-xs font-medium rounded-full shadow-sm"
-            :class="{
-              'bg-yellow-100 text-yellow-700': product.status === 0,
-              'bg-green-100 text-green-700': product.status === 1,
-              'bg-red-100 text-red-700': product.status === 2,
-            }"
-          >
-            {{ product.statusText }}
-          </span>
-        </div>
-        <div class="p-4">
-          <h3 class="font-semibold text-slate-800 mb-1 truncate">{{ product.name }}</h3>
-          <p class="text-sm text-slate-500 mb-2">{{ product.designer }} · {{ product.baseProduct }}</p>
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-lg font-bold text-primary-600">¥{{ product.price }}</span>
-            <span class="text-sm text-slate-400">销量: {{ product.salesCount }}</span>
-          </div>
-          <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-            <button class="text-sm text-primary-600 hover:text-primary-700 font-medium transition-colors">
-              编辑
-            </button>
-            <button
-              v-if="product.status === 1"
-              class="text-sm text-slate-500 hover:text-slate-700 transition-colors"
-              @click="handleUnpublish(product.id)"
-            >
-              下架
-            </button>
-            <button
-              v-else
-              class="text-sm text-green-600 hover:text-green-700 font-medium transition-colors"
-              @click="handlePublish(product.id)"
-            >
-              上架
-            </button>
-            <button class="text-sm text-red-500 hover:text-red-600 transition-colors">
-              删除
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Pagination -->
-    <div class="glass-card px-6 py-4 flex items-center justify-between rounded-xl">
-      <div class="text-sm text-slate-500">
-        共 <span class="font-semibold text-slate-700">{{ total }}</span> 条记录
-      </div>
-      <div class="flex items-center gap-2">
-        <button
-          class="btn btn-secondary px-3 py-1.5 text-sm"
-          :disabled="page === 1"
-          @click="page--"
-        >
-          <Icon name="chevron-left" size="sm" />
+    <!-- Data Grid -->
+    <DataGrid
+      :data="list"
+      :columns="columns"
+      :loading="loading"
+      :pagination="pagination"
+      storage-key="end-products"
+      search-placeholder="Search products..."
+      empty-icon="sparkles"
+      empty-title="No products"
+      empty-description="Sync products from Shoplazza"
+      :row-class="getRowClass"
+      @search="handleSearch"
+      @page-change="handlePageChange"
+      @page-size-change="handlePageSizeChange"
+    >
+      <template #empty-action>
+        <button class="btn btn-primary" @click="showSyncDialog = true">
+          <Icon name="refresh-cw" size="sm" />
+          Sync Shoplazza
         </button>
-        <span class="text-sm text-slate-600 px-2">
-          第 <span class="font-semibold">{{ page }}</span> / {{ totalPages }} 页
-        </span>
-        <button
-          class="btn btn-secondary px-3 py-1.5 text-sm"
-          :disabled="page === totalPages"
-          @click="page++"
-        >
-          <Icon name="chevron-right" size="sm" />
-        </button>
-      </div>
-    </div>
+      </template>
+    </DataGrid>
 
     <!-- Sync Dialog -->
-    <BaseModal v-model:visible="showSyncDialog" title="同步 Shoplazza 成品" size="medium">
-      <div class="space-y-6">
-        <div class="glass-card p-4 rounded-xl">
-          <div class="flex items-center gap-3 mb-3">
-            <Icon name="shopping-cart" size="md" color="primary" />
-            <div>
-              <p class="font-medium text-slate-700">从 Shoplazza 同步</p>
-              <p class="text-sm text-slate-500">将 Shoplazza 店铺中的成品同步到本系统</p>
-            </div>
-          </div>
+    <BaseModal v-model:visible="showSyncDialog" title="Sync Shoplazza Products" size="medium">
+      <div class="space-y-4">
+        <p class="text-sm text-slate-600">Sync products from your Shoplazza store.</p>
+        <div class="glass-card p-4 rounded-lg">
+          <p class="text-sm"><strong>Store:</strong> {{ shopName }}</p>
+          <p class="text-sm"><strong>Products in store:</strong> {{ shoplazzaTotal }}</p>
         </div>
-        
-        <div class="grid grid-cols-2 gap-4">
-          <div>
-            <label class="label">起始页码</label>
-            <input v-model.number="syncForm.page" type="number" class="input" min="1" />
-          </div>
-          <div>
-            <label class="label">每页数量</label>
-            <input v-model.number="syncForm.limit" type="number" class="input" min="1" max="100" />
-          </div>
-        </div>
-
-        <label class="flex items-center gap-3 cursor-pointer">
-          <input v-model="syncForm.syncAll" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500" />
-          <span class="text-sm text-slate-700">同步所有成品（覆盖本地数据）</span>
-        </label>
       </div>
-
       <template #footer>
-        <button class="btn btn-secondary" @click="showSyncDialog = false">取消</button>
-        <button 
-          class="btn btn-primary" 
-          :disabled="syncing"
-          @click="handleSync"
-        >
-          <Icon name="refresh-cw" size="sm" :class="{ 'animate-spin': syncing }" />
-          {{ syncing ? '同步中...' : '开始同步' }}
+        <button class="btn btn-secondary" @click="showSyncDialog = false">Cancel</button>
+        <button class="btn btn-primary" :disabled="syncing" @click="handleSync">
+          {{ syncing ? 'Syncing...' : 'Start Sync' }}
         </button>
       </template>
     </BaseModal>
@@ -193,128 +81,268 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
-import dayjs from 'dayjs';
-import { Icon, BaseModal } from '@/components/common';
-import { useEndProductsStore } from '@/stores/end-products';
+import { ref, computed, onMounted, h } from 'vue'
+import { createColumnHelper } from '@tanstack/vue-table'
+import api from '@/services/api'
+import Icon from '@/components/common/Icon.vue'
+import DataGrid from '@/components/common/DataGrid.vue'
+import BaseModal from '@/components/common/BaseModal.vue'
+import EditableCell from '@/components/common/EditableCell.vue'
 
-const store = useEndProductsStore();
-
-const search = ref('');
-const status = ref('');
-const designer = ref('');
-const page = ref(1);
-const limit = ref(20);
-const total = ref(50);
-const showSyncDialog = ref(false);
-const syncing = ref(false);
-const syncStatus = ref({
-  lastSyncAt: null as string | null,
-  totalProducts: 0,
-  syncedProducts: 0,
-});
-
-const syncForm = ref({
-  page: 1,
-  limit: 50,
-  syncAll: false,
-});
-
-const totalPages = computed(() => Math.ceil(total.value / limit.value));
-
-const syncProgress = computed(() => {
-  if (syncStatus.value.totalProducts === 0) return 0;
-  return Math.round((syncStatus.value.syncedProducts / syncStatus.value.totalProducts) * 100);
-});
-
-const endProducts = ref([
-  {
-    id: 1,
-    name: '曼陀罗图案T恤-蓝色',
-    designer: '设计师A',
-    baseProduct: '基础圆领T恤',
-    price: 59.99,
-    salesCount: 25,
-    status: 1,
-    statusText: '已上架',
-    thumbnail: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=300&h=300&fit=crop',
-  },
-  {
-    id: 2,
-    name: '冥想卫衣-金色',
-    designer: '设计师B',
-    baseProduct: '加绒连帽卫衣',
-    price: 129.99,
-    salesCount: 18,
-    status: 1,
-    statusText: '已上架',
-    thumbnail: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=300&h=300&fit=crop',
-  },
-  {
-    id: 3,
-    name: '能量水晶手机壳',
-    designer: '设计师C',
-    baseProduct: 'iPhone 15手机壳',
-    price: 39.99,
-    salesCount: 42,
-    status: 0,
-    statusText: '待审核',
-    thumbnail: 'https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?w=300&h=300&fit=crop',
-  },
-  {
-    id: 4,
-    name: '禅意托特包',
-    designer: '设计师A',
-    baseProduct: '帆布托特包',
-    price: 49.99,
-    salesCount: 15,
-    status: 2,
-    statusText: '已下架',
-    thumbnail: 'https://images.unsplash.com/photo-1544816155-12df9643f363?w=300&h=300&fit=crop',
-  },
-]);
-
-function formatDate(date: string) {
-  return dayjs(date).format('YYYY-MM-DD HH:mm');
+// Types
+interface EndProduct {
+  id: number
+  shoplazza_id: string
+  title: string
+  vendor?: string
+  product_type?: string
+  price?: number
+  compare_at_price?: number
+  image_src?: string
+  status: string
+  published_at?: string
+  created_at?: string
+  note?: string
 }
 
-async function handlePublish(id: number) {
-  // await store.publishEndProduct(id);
-  const product = endProducts.value.find((p) => p.id === id);
-  if (product) {
-    product.status = 1;
-    product.statusText = '已上架';
+// State
+const list = ref<EndProduct[]>([])
+const loading = ref(false)
+const syncing = ref(false)
+const showSyncDialog = ref(false)
+const shoplazzaTotal = ref(0)
+const shopName = ref('manidala')
+const vendors = ref<string[]>([])
+const selectedIds = ref<number[]>([])
+
+const pagination = ref({ page: 1, limit: 20, total: 0 })
+const filters = ref({ search: '', status: '', vendor: '' })
+
+// Column helper
+const columnHelper = createColumnHelper<EndProduct>()
+
+// Update note function
+async function updateNote(row: EndProduct, value: string) {
+  try {
+    await api.put(`/v2/end-products/${row.id}/note`, { note: value })
+    row.note = value
+  } catch (e: any) {
+    alert('Update failed: ' + e.message)
   }
 }
 
-async function handleUnpublish(id: number) {
-  // await store.unpublishEndProduct(id);
-  const product = endProducts.value.find((p) => p.id === id);
-  if (product) {
-    product.status = 2;
-    product.statusText = '已下架';
+// Columns definition - 更紧凑
+const columns = computed(() => [
+  columnHelper.display({
+    id: 'select',
+    header: () => h('input', {
+      type: 'checkbox',
+      class: 'rounded border-slate-300',
+      checked: selectedIds.value.length === list.value.length && list.value.length > 0,
+      onChange: (e: Event) => {
+        if ((e.target as HTMLInputElement).checked) {
+          selectedIds.value = list.value.map(p => p.id)
+        } else {
+          selectedIds.value = []
+        }
+      }
+    }),
+    size: 35,
+    cell: (info) => h('input', {
+      type: 'checkbox',
+      class: 'rounded border-slate-300',
+      checked: selectedIds.value.includes(info.row.original.id),
+      onChange: () => toggleSelect(info.row.original.id)
+    })
+  }),
+  columnHelper.accessor('title', {
+    header: 'Product',
+    size: 180,
+    cell: (info) => {
+      const row = info.row.original
+      return h('div', { class: 'flex items-center' }, [
+        h('img', {
+          src: row.image_src || 'https://via.placeholder.com/40',
+          class: `w-10 h-10 rounded object-cover mr-2 bg-slate-100 ${row.status !== 'active' ? 'opacity-50 grayscale' : ''}`
+        }),
+        h('div', { class: 'max-w-[140px]' }, [
+          h('p', { class: `text-sm font-medium truncate ${row.status === 'active' ? 'text-slate-900' : 'text-red-400'}` }, row.title),
+          h('p', { class: 'text-xs text-slate-400 truncate' }, row.shoplazza_id || '-')
+        ])
+      ])
+    }
+  }),
+  columnHelper.accessor('vendor', {
+    header: 'Vendor',
+    size: 100,
+    cell: (info) => h('span', { class: 'text-slate-700' }, info.getValue() || '-')
+  }),
+  columnHelper.accessor('product_type', {
+    header: 'Type',
+    size: 100,
+    cell: (info) => h('span', { class: 'text-slate-700' }, info.getValue() || '-')
+  }),
+  columnHelper.accessor('price', {
+    header: 'Price',
+    size: 80,
+    cell: (info) => {
+      const val = info.getValue()
+      return h('span', { class: 'font-medium text-green-600' }, val ? `$${val.toFixed(2)}` : '-')
+    }
+  }),
+  columnHelper.accessor('published_at', {
+    header: 'Published',
+    size: 90,
+    cell: (info) => {
+      const val = info.getValue()
+      return h('span', { class: val ? 'text-green-600' : 'text-slate-400' }, val ? 'Yes' : 'No')
+    }
+  }),
+  columnHelper.accessor('status', {
+    header: 'Status',
+    size: 90,
+    cell: (info) => {
+      const row = info.row.original
+      return h('button', {
+        class: `px-2 py-1 text-xs font-medium rounded-full cursor-pointer ${row.status === 'active' ? 'bg-green-100 text-green-700 hover:bg-red-100 hover:text-red-700' : 'bg-slate-200 text-slate-600 hover:bg-green-100 hover:text-green-700'}`,
+        onClick: () => toggleStatus(row)
+      }, row.status === 'active' ? 'Active' : 'Inactive')
+    }
+  }),
+  columnHelper.display({
+    id: 'actions',
+    header: 'Actions',
+    size: 80,
+    cell: (info) => h('button', {
+      class: 'text-primary-600 hover:text-primary-700 text-sm',
+      onClick: () => viewProduct(info.row.original)
+    }, 'View')
+  })
+])
+
+// Methods
+function toggleSelect(id: number) {
+  const idx = selectedIds.value.indexOf(id)
+  if (idx >= 0) {
+    selectedIds.value.splice(idx, 1)
+  } else {
+    selectedIds.value.push(id)
   }
+}
+
+async function toggleStatus(row: EndProduct) {
+  const newStatus = row.status === 'active' ? 'inactive' : 'active'
+  try {
+    await api.put(`/v2/end-products/${row.id}/status`, { status: newStatus })
+    row.status = newStatus
+  } catch (e: any) {
+    alert('Update failed: ' + e.message)
+  }
+}
+
+function viewProduct(row: EndProduct) {
+  // TODO: Open detail modal or navigate
+  console.log('View product:', row)
+}
+
+async function handleBatchPublish() {
+  if (!selectedIds.value.length) return
+  try {
+    await api.post('/v2/end-products/batch/publish', { ids: selectedIds.value })
+    selectedIds.value = []
+    loadData()
+  } catch (e: any) {
+    alert('Batch publish failed: ' + e.message)
+  }
+}
+
+async function handleBatchUnpublish() {
+  if (!selectedIds.value.length) return
+  try {
+    await api.post('/v2/end-products/batch/unpublish', { ids: selectedIds.value })
+    selectedIds.value = []
+    loadData()
+  } catch (e: any) {
+    alert('Batch unpublish failed: ' + e.message)
+  }
+}
+
+function getRowClass(row: EndProduct): string {
+  return row.status === 'active' ? 'bg-green-50/50 hover:bg-green-50' : 'bg-red-50/30 hover:bg-red-50'
+}
+
+// Data loading
+async function loadData() {
+  loading.value = true
+  try {
+    const params: any = {
+      page: pagination.value.page,
+      limit: pagination.value.limit
+    }
+    if (filters.value.search) params.search = filters.value.search
+    if (filters.value.status) params.status = filters.value.status
+    if (filters.value.vendor) params.vendor = filters.value.vendor
+
+    const res: any = await api.get('/v2/end-products', { params })
+    if (res.code === 200) {
+      list.value = res.data || []
+      pagination.value.total = res.meta?.total || 0
+    }
+  } catch (e) {
+    console.error('Load data error:', e)
+  }
+  loading.value = false
+}
+
+async function loadShoplazzaStatus() {
+  try {
+    const res: any = await api.get('/v1/status/shoplazza')
+    if (res.code === 200) {
+      shoplazzaTotal.value = res.data.totalProducts || 0
+      shopName.value = res.data.config?.shopName || 'manidala'
+    }
+  } catch (e) {
+    console.error('Load shoplazza status error:', e)
+  }
+}
+
+// Event handlers
+function handleSearch(value: string) {
+  filters.value.search = value
+  pagination.value.page = 1
+  loadData()
+}
+
+function handlePageChange(page: number) {
+  pagination.value.page = page
+  loadData()
+}
+
+function handlePageSizeChange(size: number) {
+  pagination.value.limit = size
+  pagination.value.page = 1
+  loadData()
 }
 
 async function handleSync() {
-  syncing.value = true;
+  syncing.value = true
   try {
-    // await store.syncFromShoplazza(syncForm.value);
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    syncStatus.value = {
-      lastSyncAt: new Date().toISOString(),
-      totalProducts: 100,
-      syncedProducts: 50,
-    };
-    showSyncDialog.value = false;
-  } finally {
-    syncing.value = false;
+    const res: any = await api.post('/v2/sync/end-products')
+    if (res.code === 200) {
+      alert(`Synced: ${res.data.created || 0} new, ${res.data.updated || 0} updated`)
+      showSyncDialog.value = false
+      loadData()
+      loadShoplazzaStatus()
+    }
+  } catch (e: any) {
+    alert('Sync failed: ' + (e.message || 'Network error'))
   }
+  syncing.value = false
 }
 
+// Init
 onMounted(() => {
-  // store.fetchSyncStatus().then(res => {
-  //   syncStatus.value = res.data;
-  // });
-});
+  loadData()
+  loadShoplazzaStatus()
+})
 </script>

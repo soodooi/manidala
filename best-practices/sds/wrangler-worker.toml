@@ -1,0 +1,9 @@
+name = "sds-best-practice-worker"
+main = "worker.js"
+compatibility_date = "2024-01-01"
+
+# 注意：路由在 Cloudflare Dashboard 中配置
+# 路由: sds-best-practice.manidala.com/* -> 此 Worker
+
+[vars]
+CORS_ORIGIN = "https://sds-best-practice.manidala.com"

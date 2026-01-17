@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>图生图 API 测试</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white p-8">
+  <div class="max-w-2xl mx-auto">
+    <h1 class="text-2xl font-bold mb-6">🧪 图生图 API 测试</h1>
+    
+    <!-- 测试1: 纯文生图 -->
+    <div class="bg-gray-800 rounded-lg p-6 mb-6">
+      <h2 class="text-lg font-bold mb-4">测试1: 纯文生图 (FLUX)</h2>
+      <p class="text-sm text-gray-400 mb-4">不使用参考图片，纯靠提示词生成</p>
+      <button onclick="testTextToImage()" id="btn1" class="px-4 py-2 bg-blue-600 rounded hover:bg-blue-700">
+        测试生成
+      </button>
+      <div id="result1" class="mt-4 text-sm"></div>
+    </div>
+
+    <!-- 测试2: 图生图 (URL) -->
+    <div class="bg-gray-800 rounded-lg p-6 mb-6">
+      <h2 class="text-lg font-bold mb-4">测试2: 图生图 (使用URL)</h2>
+      <p class="text-sm text-gray-400 mb-2">输入参考图片URL，基于该图片风格生成新图</p>
+      <p class="text-xs text-yellow-400 mb-2">⚠️ 图片尺寸必须是 64 的整数倍 (如 512x512)</p>
+      
+      <input type="text" id="ref-url" placeholder="输入图片URL" value="https://httpbin.org/image/png" 
+        class="w-full px-3 py-2 bg-gray-700 rounded mb-2 text-sm"/>
+      
+      <!-- 强度滑块 -->
+      <div class="mb-4">
+        <label class="text-sm text-gray-400">转换强度: <span id="strength-val" class="text-purple-400">0.3</span></label>
+        <input type="range" id="strength-slider" min="0.1" max="0.9" step="0.1" value="0.3" class="w-full"/>
+        <div class="flex justify-between text-xs text-gray-500">
+          <span>0.1 (几乎不变)</span>
+          <span>0.5 (中等)</span>
+          <span>0.9 (大幅改变)</span>
+        </div>
+        <p class="text-xs text-yellow-400 mt-1">💡 如果生成图与原图无关，说明 Cloudflare img2img 模型可能有问题</p>
+      </div>
+      
+      <div class="flex gap-2 mb-2">
+        <button onclick="testImg2ImgApi()" id="btn-api" class="px-4 py-2 bg-green-600 rounded hover:bg-green-700 text-sm">
+          API 测试 (红色方块)
+        </button>
+        <button onclick="testImg2ImgUrl()" id="btn-i2i" class="px-4 py-2 bg-purple-600 rounded hover:bg-purple-700">
+          图生图测试
+        </button>
+        <button onclick="loadRefImage()" class="px-4 py-2 bg-gray-600 rounded hover:bg-gray-500 text-sm">
+          预览原图
+        </button>
+      </div>
+      <div id="result-i2i" class="mt-4 text-sm"></div>
+      
+      <!-- 原图预览 -->
+      <div id="ref-preview-container" class="mt-4 hidden">
+        <p class="text-sm text-gray-400 mb-2">原图预览:</p>
+        <img id="ref-preview-img" class="max-h-48 rounded border border-gray-600"/>
+      </div>
+    </div>
+
+    <!-- 测试3: 预设API -->
+    <div class="bg-gray-800 rounded-lg p-6 mb-6">
+      <h2 class="text-lg font-bold mb-4">测试3: 获取预设</h2>
+      <button onclick="testPresets()" id="btn2" class="px-4 py-2 bg-green-600 rounded hover:bg-green-700">
+        获取预设
+      </button>
+      <div id="result2" class="mt-4 text-sm"></div>
+    </div>
+
+    <!-- 测试4: 健康检查 -->
+    <div class="bg-gray-800 rounded-lg p-6 mb-6">
+      <h2 class="text-lg font-bold mb-4">测试4: 健康检查</h2>
+      <button onclick="testHealth()" id="btn3" class="px-4 py-2 bg-gray-600 rounded hover:bg-gray-500">
+        检查API
+      </button>
+      <div id="result3" class="mt-4 text-sm"></div>
+    </div>
+
+    <!-- 结果图片 -->
+    <div id="image-result" class="bg-gray-800 rounded-lg p-6 hidden">
+      <h2 class="text-lg font-bold mb-4">生成结果</h2>
+      <div class="grid grid-cols-2 gap-4">
+        <div id="original-compare" class="hidden">
+          <p class="text-sm text-gray-400 mb-2">原图:</p>
+          <img id="original-image" class="max-w-full rounded border border-gray-600" />
+        </div>
+        <div>
+          <p class="text-sm text-gray-400 mb-2">生成图:</p>
+          <img id="generated-image" class="max-w-full rounded" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = 'https://manidala-image.soodooi2018.workers.dev';
+
+    async function testHealth() {
+      const btn = document.getElementById('btn3');
+      const result = document.getElementById('result3');
+      btn.disabled = true;
+      result.innerHTML = '检查中...';
+      
+      try {
+        const res = await fetch(`${API}/api/health`);
+        const data = await res.json();
+        result.innerHTML = `<pre class="bg-gray-700 p-2 rounded overflow-auto">${JSON.stringify(data, null, 2)}</pre>`;
+      } catch (err) {
+        result.innerHTML = `<span class="text-red-400">错误: ${err.message}</span>`;
+      }
+      btn.disabled = false;
+    }
+
+    async function testPresets() {
+      const btn = document.getElementById('btn2');
+      const result = document.getElementById('result2');
+      btn.disabled = true;
+      result.innerHTML = '获取中...';
+      
+      try {
+        const res = await fetch(`${API}/api/images/presets`);
+        const data = await res.json();
+        result.innerHTML = `<pre class="bg-gray-700 p-2 rounded overflow-auto max-h-64">${JSON.stringify(data, null, 2)}</pre>`;
+      } catch (err) {
+        result.innerHTML = `<span class="text-red-400">错误: ${err.message}</span>`;
+      }
+      btn.disabled = false;
+    }
+
+    // 测试 img2img API (使用内置测试图片)
+    async function testImg2ImgApi() {
+      const btn = document.getElementById('btn-api');
+      const result = document.getElementById('result-i2i');
+      const strength = document.getElementById('strength-slider').value;
+      
+      btn.disabled = true;
+      btn.innerHTML = '⏳ 测试中 (约60秒)...';
+      result.innerHTML = `正在调用 /api/test-img2img (使用红色方块测试图片, strength=${strength})...<br>
+        <span class="text-yellow-400">如果生成图是红色/粉色调，说明 img2img 正常工作</span>`;
+      
+      try {
+        const res = await fetch(`${API}/api/test-img2img?strength=${strength}`, { method: 'GET' });
+        const data = await res.json();
+        
+        if (data.code === 200 && data.data?.image) {
+          result.innerHTML = `<span class="text-green-400">✅ img2img API 测试成功!</span>
+            <br>格式: ${data.data.format}
+            <br>大小: ${data.data.size} bytes
+            <br>强度: ${data.data.strength}
+            <br><span class="text-yellow-400">⚠️ 检查生成图是否保留了红色调</span>`;
+          
+          document.getElementById('image-result').classList.remove('hidden');
+          document.getElementById('generated-image').src = data.data.image;
+          
+          // 显示原图对比
+          if (data.data.originalImage) {
+            document.getElementById('original-compare').classList.remove('hidden');
+            document.getElementById('original-image').src = data.data.originalImage;
+          }
+        } else {
+          result.innerHTML = `<span class="text-red-400">❌ 失败</span>
+            <br>错误: ${data.error || data.msg}
+            <br>提示: ${data.hint || ''}`;
+        }
+      } catch (err) {
+        result.innerHTML = `<span class="text-red-400">❌ 请求错误: ${err.message}</span>`;
+      }
+      
+      btn.disabled = false;
+      btn.innerHTML = 'API 测试 (红色方块)';
+    }
+
+    // 图生图测试 (使用URL)
+    async function testImg2ImgUrl() {
+      const btn = document.getElementById('btn-i2i');
+      const result = document.getElementById('result-i2i');
+      const refUrl = document.getElementById('ref-url').value.trim();
+      const strength = document.getElementById('strength-slider').value;
+      
+      if (!refUrl) {
+        alert('请输入参考图片URL');
+        return;
+      }
+      
+      btn.disabled = true;
+      btn.innerHTML = '⏳ 图生图中 (约60秒)...';
+      result.innerHTML = `正在基于参考图片生成...<br>参考图: ${refUrl.substring(0,50)}...<br>强度: ${strength}<br><span class="text-yellow-400">注意: 强度越低，保留原图特征越多</span>`;
+      
+      try {
+        const formData = new FormData();
+        formData.append('reference_url', refUrl);
+        formData.append('style', 'watercolor');  // 转换为水彩风格
+        formData.append('color', 'pastel');
+        formData.append('strength', strength);  // 使用滑块值
+        
+        console.log('Img2Img request with URL:', refUrl, 'strength:', strength);
+        
+        const res = await fetch(`${API}/api/images/generate`, {
+          method: 'POST',
+          body: formData
+        });
+        
+        const data = await res.json();
+        console.log('Img2Img response:', data);
+        
+        if (data.code === 200 && data.data?.image) {
+          result.innerHTML = `<span class="text-green-400">✅ 图生图成功!</span>
+            <br>模型: ${data.data.source}
+            <br>方式: ${data.data.method}
+            <br>参考图: ${data.data.has_reference ? '是' : '否'}
+            <br>强度: ${data.data.strength}
+            <br><span class="text-xs text-gray-400">强度越低，与原图越相似</span>`;
+          
+          document.getElementById('image-result').classList.remove('hidden');
+          document.getElementById('generated-image').src = data.data.image;
+          
+          // 显示原图对比
+          document.getElementById('original-compare').classList.remove('hidden');
+          document.getElementById('original-image').src = refUrl;
+        } else {
+          result.innerHTML = `<span class="text-red-400">❌ 图生图失败</span>
+            <br>错误: ${data.error || data.msg}
+            <br>提示: ${data.hint || '检查图片URL是否可访问，尺寸是否为64的整数倍'}`;
+        }
+      } catch (err) {
+        console.error('Img2Img error:', err);
+        result.innerHTML = `<span class="text-red-400">❌ 请求错误: ${err.message}</span>`;
+      }
+      
+      btn.disabled = false;
+      btn.innerHTML = '图生图测试';
+    }
+
+    // 预览原图
+    function loadRefImage() {
+      const refUrl = document.getElementById('ref-url').value.trim();
+      if (!refUrl) {
+        alert('请输入参考图片URL');
+        return;
+      }
+      const container = document.getElementById('ref-preview-container');
+      const img = document.getElementById('ref-preview-img');
+      img.src = refUrl;
+      container.classList.remove('hidden');
+    }
+
+    // 强度滑块事件
+    document.getElementById('strength-slider')?.addEventListener('input', function() {
+      document.getElementById('strength-val').textContent = this.value;
+    });
+
+    async function testTextToImage() {
+      const btn = document.getElementById('btn1');
+      const result = document.getElementById('result1');
+      btn.disabled = true;
+      btn.innerHTML = '⏳ 生成中 (约30秒)...';
+      result.innerHTML = '正在调用 FLUX 模型...<br>注意: Cloudflare AI 有严格的内容过滤，某些词汇可能被拒绝';
+      
+      try {
+        const formData = new FormData();
+        // 使用安全的预设
+        formData.append('style', 'geometric');
+        formData.append('color', 'vibrant');
+        formData.append('mood', 'peaceful');
+        
+        console.log('Sending request to:', `${API}/api/images/generate`);
+        
+        const res = await fetch(`${API}/api/images/generate`, {
+          method: 'POST',
+          body: formData
+        });
+        
+        console.log('Response status:', res.status);
+        const data = await res.json();
+        console.log('Response data:', data);
+        
+        if (data.code === 200 && data.data?.image) {
+          result.innerHTML = `<span class="text-green-400">✅ 成功!</span>
+            <br>模型: ${data.data.source}
+            <br>方式: ${data.data.method}
+            <br>提示词: <span class="text-xs text-gray-400">${data.data.prompt?.substring(0,100)}...</span>`;
+          
+          document.getElementById('image-result').classList.remove('hidden');
+          document.getElementById('generated-image').src = data.data.image;
+        } else {
+          result.innerHTML = `<span class="text-red-400">❌ 失败</span>
+            <br>错误: ${data.error || data.msg}
+            <br>提示: ${data.hint || '尝试更换预设'}
+            <pre class="bg-gray-700 p-2 rounded mt-2 overflow-auto text-xs">${JSON.stringify(data, null, 2)}</pre>`;
+        }
+      } catch (err) {
+        console.error('Error:', err);
+        result.innerHTML = `<span class="text-red-400">❌ 请求错误: ${err.message}</span>`;
+      }
+      
+      btn.disabled = false;
+      btn.innerHTML = '测试生成';
+    }
+  </script>
+</body>
+</html>

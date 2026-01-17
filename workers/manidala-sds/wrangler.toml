@@ -1,0 +1,17 @@
+# ManiDala SDS Worker - 基础产品管理
+name = "manidala-sds"
+main = "src/index.js"
+compatibility_date = "2024-07-04"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+WORKER_NAME = "manidala-sds"
+SDS_APP_ID = "d6397q2ctpqz4k8eqdp8d8y48uo0dmxn"
+SDS_MERCHANT_NO = "Pandagooo"
+SDS_API_BASE = "https://merchantapi.sdspod.com"
+
+# D1数据库绑定
+[[d1_databases]]
+binding = "DB"
+database_name = "manidala-db"
+database_id = "9aa23fdd-5100-413d-94d7-448c709e5abc"

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>推荐系统初始化工具</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-8">
+  <div class="max-w-4xl mx-auto">
+    <h1 class="text-3xl font-bold mb-8">🎯 推荐系统初始化工具</h1>
+    
+    <!-- API 配置 -->
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+      <h2 class="text-xl font-semibold mb-4">API 配置</h2>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Image Worker URL</label>
+          <input type="text" id="imageApiUrl" 
+                 value="https://manidala-image.soodooi2018.workers.dev"
+                 class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Recommendation Worker URL</label>
+          <input type="text" id="recApiUrl" 
+                 value="https://manidala-recommendation.soodooi2018.workers.dev"
+                 class="w-full border rounded px-3 py-2">
+        </div>
+      </div>
+    </div>
+
+    <!-- 状态面板 -->
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+      <h2 class="text-xl font-semibold mb-4">📊 当前状态</h2>
+      <div id="statusPanel" class="grid grid-cols-3 gap-4">
+        <div class="bg-blue-50 rounded p-4">
+          <div class="text-2xl font-bold text-blue-600" id="totalImages">-</div>
+          <div class="text-sm text-gray-600">总图片数</div>
+        </div>
+        <div class="bg-green-50 rounded p-4">
+          <div class="text-2xl font-bold text-green-600" id="vectorizedImages">-</div>
+          <div class="text-sm text-gray-600">已向量化</div>
+        </div>
+        <div class="bg-yellow-50 rounded p-4">
+          <div class="text-2xl font-bold text-yellow-600" id="pendingImages">-</div>
+          <div class="text-sm text-gray-600">待处理</div>
+        </div>
+      </div>
+      <button onclick="refreshStatus()" class="mt-4 bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+        🔄 刷新状态
+      </button>
+    </div>
+
+    <!-- 初始化步骤 -->
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+      <h2 class="text-xl font-semibold mb-4">🚀 初始化步骤</h2>
+      
+      <!-- Step 1: 数据库迁移 -->
+      <div class="border rounded-lg p-4 mb-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-semibold">Step 1: 创建推荐系统表</h3>
+            <p class="text-sm text-gray-600">执行数据库迁移，创建桶索引表</p>
+          </div>
+          <button onclick="initDatabase()" id="btn-init-db"
+                  class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+            执行迁移
+          </button>
+        </div>
+        <div id="step1-result" class="mt-2 text-sm hidden"></div>
+      </div>
+
+      <!-- Step 2: 批量向量化 -->
+      <div class="border rounded-lg p-4 mb-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-semibold">Step 2: 批量向量化图片</h3>
+            <p class="text-sm text-gray-600">为所有图片生成向量，存入 Vectorize</p>
+          </div>
+          <div class="flex gap-2">
+            <input type="number" id="vectorizeBatchSize" value="20" min="1" max="50"
+                   class="w-20 border rounded px-2 py-1" placeholder="批次">
+            <button onclick="batchVectorize()" id="btn-vectorize"
+                    class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
+              开始向量化
+            </button>
+          </div>
+        </div>
+        <div id="vectorize-progress" class="mt-2 hidden">
+          <div class="w-full bg-gray-200 rounded-full h-2">
+            <div id="vectorize-bar" class="bg-green-500 h-2 rounded-full" style="width: 0%"></div>
+          </div>
+          <div id="vectorize-text" class="text-sm text-gray-600 mt-1"></div>
+        </div>
+        <div id="step2-result" class="mt-2 text-sm hidden"></div>
+      </div>
+
+      <!-- Step 3: 初始化桶 -->
+      <div class="border rounded-lg p-4 mb-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-semibold">Step 3: 初始化推荐桶</h3>
+            <p class="text-sm text-gray-600">构建标签桶、用户桶、SPU桶</p>
+          </div>
+          <button onclick="initBuckets()" id="btn-init-buckets"
+                  class="bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600">
+            初始化桶
+          </button>
+        </div>
+        <div id="step3-result" class="mt-2 text-sm hidden"></div>
+      </div>
+
+      <!-- Step 4: 更新热门榜单 -->
+      <div class="border rounded-lg p-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-semibold">Step 4: 更新热门榜单</h3>
+            <p class="text-sm text-gray-600">生成热门图片、艺术家排行榜</p>
+          </div>
+          <button onclick="updateTrending()" id="btn-trending"
+                  class="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600">
+            更新榜单
+          </button>
+        </div>
+        <div id="step4-result" class="mt-2 text-sm hidden"></div>
+      </div>
+    </div>
+
+    <!-- 一键初始化 -->
+    <div class="bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg shadow p-6 mb-6 text-white">
+      <h2 class="text-xl font-semibold mb-2">⚡ 一键初始化</h2>
+      <p class="text-sm opacity-90 mb-4">按顺序执行所有步骤（适合首次部署）</p>
+      <button onclick="runAllSteps()" id="btn-run-all"
+              class="bg-white text-purple-600 px-6 py-3 rounded-lg font-semibold hover:bg-gray-100">
+        🚀 开始一键初始化
+      </button>
+      <div id="all-progress" class="mt-4 hidden">
+        <div class="text-sm" id="all-progress-text">准备中...</div>
+      </div>
+    </div>
+
+    <!-- 日志 -->
+    <div class="bg-white rounded-lg shadow p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold">📝 执行日志</h2>
+        <button onclick="clearLog()" class="text-sm text-gray-500 hover:text-gray-700">清空</button>
+      </div>
+      <div id="logPanel" class="bg-gray-900 text-green-400 rounded p-4 h-64 overflow-y-auto font-mono text-sm">
+        <div class="text-gray-500">等待操作...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 日志
+    function log(msg, type = 'info') {
+      const panel = document.getElementById('logPanel');
+      const time = new Date().toLocaleTimeString();
+      const colors = {
+        info: 'text-green-400',
+        error: 'text-red-400',
+        warn: 'text-yellow-400',
+        success: 'text-blue-400'
+      };
+      panel.innerHTML += `<div class="${colors[type] || 'text-gray-400'}">[${time}] ${msg}</div>`;
+      panel.scrollTop = panel.scrollHeight;
+    }
+
+    function clearLog() {
+      document.getElementById('logPanel').innerHTML = '<div class="text-gray-500">日志已清空</div>';
+    }
+
+    function showResult(stepId, success, msg) {
+      const el = document.getElementById(stepId);
+      el.classList.remove('hidden');
+      el.className = `mt-2 text-sm ${success ? 'text-green-600' : 'text-red-600'}`;
+      el.textContent = msg;
+    }
+
+    // API 调用
+    async function apiCall(baseUrl, path, method = 'GET', body = null) {
+      const url = baseUrl + path;
+      const options = { method, headers: { 'Content-Type': 'application/json' } };
+      if (body) options.body = JSON.stringify(body);
+      
+      log(`${method} ${path}`);
+      const res = await fetch(url, options);
+      const data = await res.json();
+      
+      if (data.code === 200 || data.success) {
+        log(`✅ 成功: ${JSON.stringify(data.data || data.message || 'OK').slice(0, 100)}`, 'success');
+      } else {
+        log(`❌ 失败: ${data.msg || data.error}`, 'error');
+      }
+      return data;
+    }
+
+    // 刷新状态
+    async function refreshStatus() {
+      const imageUrl = document.getElementById('imageApiUrl').value;
+      log('获取系统状态...');
+      
+      try {
+        const res = await apiCall(imageUrl, '/api/vectorize/status');
+        if (res.success || res.code === 200) {
+          const data = res.data;
+          document.getElementById('totalImages').textContent = data.images?.total || 0;
+          document.getElementById('vectorizedImages').textContent = data.images?.completed || 0;
+          document.getElementById('pendingImages').textContent = data.images?.pending || 0;
+        }
+      } catch (e) {
+        log('获取状态失败: ' + e.message, 'error');
+      }
+    }
+
+    // Step 1: 初始化数据库
+    async function initDatabase() {
+      const recUrl = document.getElementById('recApiUrl').value;
+      log('Step 1: 初始化数据库表...');
+      
+      try {
+        const res = await apiCall(recUrl, '/api/admin/init-db', 'POST');
+        showResult('step1-result', res.code === 200, res.msg || '完成');
+      } catch (e) {
+        showResult('step1-result', false, e.message);
+      }
+    }
+
+    // Step 2: 批量向量化
+    async function batchVectorize() {
+      const imageUrl = document.getElementById('imageApiUrl').value;
+      const batchSize = document.getElementById('vectorizeBatchSize').value;
+      
+      log('Step 2: 开始批量向量化...');
+      document.getElementById('vectorize-progress').classList.remove('hidden');
+      
+      let offset = 0;
+      let hasMore = true;
+      let totalProcessed = 0;
+      
+      while (hasMore) {
+        try {
+          const res = await apiCall(imageUrl, `/api/images/batch-vectorize?limit=${batchSize}&offset=${offset}`, 'POST');
+          
+          if (res.success || res.code === 200) {
+            const data = res.data;
+            totalProcessed += data.processed || 0;
+            hasMore = data.hasMore;
+            offset = data.offset || (offset + parseInt(batchSize));
+            
+            const progress = data.total > 0 ? Math.round((offset / data.total) * 100) : 100;
+            document.getElementById('vectorize-bar').style.width = `${Math.min(progress, 100)}%`;
+            document.getElementById('vectorize-text').textContent = 
+              `已处理: ${totalProcessed} / ${data.total || '?'} (成功: ${data.processed}, 失败: ${data.failed})`;
+            
+            if (!hasMore) break;
+            await new Promise(r => setTimeout(r, 500)); // 避免请求过快
+          } else {
+            hasMore = false;
+          }
+        } catch (e) {
+          log('向量化出错: ' + e.message, 'error');
+          hasMore = false;
+        }
+      }
+      
+      showResult('step2-result', true, `向量化完成，共处理 ${totalProcessed} 张图片`);
+      refreshStatus();
+    }
+
+    // Step 3: 初始化桶
+    async function initBuckets() {
+      const recUrl = document.getElementById('recApiUrl').value;
+      log('Step 3: 初始化推荐桶...');
+      
+      try {
+        const res = await apiCall(recUrl, '/api/admin/init-buckets', 'POST');
+        showResult('step3-result', res.code === 200 || res.success, res.msg || res.message || '完成');
+      } catch (e) {
+        showResult('step3-result', false, e.message);
+      }
+    }
+
+    // Step 4: 更新热门榜单
+    async function updateTrending() {
+      const recUrl = document.getElementById('recApiUrl').value;
+      log('Step 4: 更新热门榜单...');
+      
+      try {
+        const res = await apiCall(recUrl, '/api/admin/update-trending', 'POST');
+        showResult('step4-result', res.code === 200 || res.success, res.msg || res.message || '完成');
+      } catch (e) {
+        showResult('step4-result', false, e.message);
+      }
+    }
+
+    // 一键初始化
+    async function runAllSteps() {
+      const progressEl = document.getElementById('all-progress');
+      const textEl = document.getElementById('all-progress-text');
+      progressEl.classList.remove('hidden');
+      
+      const steps = [
+        { name: 'Step 1: 数据库迁移', fn: initDatabase },
+        { name: 'Step 2: 批量向量化', fn: batchVectorize },
+        { name: 'Step 3: 初始化桶', fn: initBuckets },
+        { name: 'Step 4: 更新榜单', fn: updateTrending }
+      ];
+      
+      for (let i = 0; i < steps.length; i++) {
+        textEl.textContent = `正在执行: ${steps[i].name} (${i + 1}/${steps.length})`;
+        await steps[i].fn();
+        await new Promise(r => setTimeout(r, 1000));
+      }
+      
+      textEl.textContent = '✅ 所有步骤完成！';
+      log('🎉 一键初始化完成！', 'success');
+    }
+
+    // 页面加载时刷新状态
+    window.onload = () => {
+      refreshStatus();
+    };
+  </script>
+</body>
+</html>

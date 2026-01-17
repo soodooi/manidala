@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Designer 产品推荐测试</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .product-card {
+      background: rgba(255,255,255,0.04);
+      border: 1.5px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      overflow: hidden;
+    }
+    .product-card:hover {
+      border-color: #AA2B3A;
+      transform: translateY(-4px);
+    }
+    .product-img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+    }
+    .rec-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      color: white;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-white min-h-screen p-8">
+  <div class="max-w-1200 mx-auto">
+    <h1 class="text-2xl font-bold mb-2">🎨 Designer 产品推荐测试</h1>
+    <p class="text-slate-400 mb-6">推荐 API: <code class="bg-slate-800 px-2 py-1 rounded">scene=designer_products</code></p>
+    
+    <div id="products" class="grid grid-cols-2 md:grid-cols-5 gap-4">
+      <div class="text-center py-20">Loading...</div>
+    </div>
+
+    <div class="mt-8 p-4 bg-slate-800 rounded-lg">
+      <h2 class="font-bold mb-2">API 返回数据示例：</h2>
+      <pre id="api-example" class="text-xs text-green-400 overflow-auto"></pre>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      RECOMMENDATION_API: 'https://rec.manidala.com',
+      sessionId: 'test_' + Date.now()
+    };
+
+    const labels = { personalized: '个性推荐', trending: '热门', similar: '相似', explore: '发现' };
+    const colors = { personalized: '#FF416C', trending: '#F2994A', similar: '#56CCF2', explore: '#6FCF97' };
+
+    async function loadProducts() {
+      const grid = document.getElementById('products');
+      
+      try {
+        const url = `${CONFIG.RECOMMENDATION_API}/api/recommendations?session_id=${CONFIG.sessionId}&scene=designer_products&type=product&limit=10&strategy=random`;
+        console.log('Fetching:', url);
+        
+        const response = await fetch(url);
+        const data = await response.json();
+        
+        document.getElementById('api-example').textContent = JSON.stringify(data, null, 2);
+        
+        if (data.success && data.data && data.data.length > 0) {
+          grid.innerHTML = data.data.map(p => `
+            <div class="product-card relative" onclick="selectProduct('${p.product_id}', '${p.production_id}')">
+              ${p._rec_reason ? `<div class="rec-badge" style="background:${colors[p._rec_reason]}">${labels[p._rec_reason]}</div>` : ''}
+              <img class="product-img" src="${p.main_image}" onerror="this.src='https://via.placeholder.com/150?text=No+Image'" alt="${p.product_name}">
+              <div class="p-3">
+                <div class="text-sm font-medium truncate">${p.product_name}</div>
+                <div class="text-red-400 font-bold mt-1">$${p.price || '0.00'}</div>
+                <div class="text-xs text-gray-400 mt-1">ID: ${p.production_id || p.product_id}</div>
+              </div>
+            </div>
+          `).join('');
+        } else {
+          grid.innerHTML = '<div class="col-span-5 text-center py-20 text-red-400">No products found</div>';
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        grid.innerHTML = '<div class="col-span-5 text-center py-20 text-red-400">Error: ' + error.message + '</div>';
+      }
+    }
+
+    function selectProduct(productId, productionId) {
+      alert(`产品ID: ${productId}\n生产ID: ${productionId}`);
+    }
+
+    loadProducts();
+  </script>
+</body>
+</html>

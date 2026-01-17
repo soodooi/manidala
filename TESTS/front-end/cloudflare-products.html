@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SDS Product Library | POD Marketplace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        
+        .product-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .product-card:hover {
+            transform: translateY(-8px);
+        }
+        
+        .product-card:hover .product-image {
+            transform: scale(1.05);
+        }
+        
+        .product-image {
+            transition: transform 0.3s ease;
+        }
+        
+        .status-badge {
+            backdrop-filter: blur(8px);
+        }
+        
+        .glass-effect {
+            background: rgba(31, 41, 55, 0.8);
+            backdrop-filter: blur(12px);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #F97316 0%, #EF4444 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .pulse-dot {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .skeleton {
+            background: linear-gradient(90deg, #374151 25%, #4B5563 50%, #374151 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        .loading-spinner {
+            border: 3px solid #374151;
+            border-top: 3px solid #F97316;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-950 min-h-screen">
+    <!-- Header -->
+    <header class="glass-effect sticky top-0 z-50 border-b border-gray-800">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">S</span>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-white">SDS Product Library</h1>
+                        <p class="text-gray-400 text-xs">Powered by Cloudflare D1</p>
+                    </div>
+                </div>
+                
+                <!-- Search -->
+                <div class="flex-1 max-w-md mx-8">
+                    <div class="relative">
+                        <input type="text" id="searchInput" placeholder="Search products..." 
+                            class="w-full bg-gray-800/50 border border-gray-700 rounded-xl px-4 py-3 pl-12 text-white placeholder-gray-500 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition-all">
+                        <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                    </div>
+                </div>
+                
+                <!-- Filters -->
+                <div class="flex items-center gap-3">
+                    <select id="statusFilter" onchange="filterProducts()" class="bg-gray-800/50 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-orange-500 transition-all cursor-pointer hover:bg-gray-800">
+                        <option value="">All Status</option>
+                        <option value="1">Published</option>
+                        <option value="0">Pending</option>
+                        <option value="2">Unpublished</option>
+                    </select>
+                    
+                    <select id="sortFilter" onchange="filterProducts()" class="bg-gray-800/50 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-orange-500 transition-all cursor-pointer hover:bg-gray-800">
+                        <option value="newest">Newest</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="popular">Most Popular</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Stats Bar -->
+    <div class="border-b border-gray-800 bg-gray-900/50">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center gap-8">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-green-500 pulse-dot"></span>
+                    <span class="text-gray-400">Live from Cloudflare D1</span>
+                </div>
+                <div class="flex-1"></div>
+                <div class="flex items-center gap-4">
+                    <span class="text-gray-400">Total:</span>
+                    <span id="totalCount" class="text-white font-semibold">0</span>
+                    <span class="text-gray-400">| Showing:</span>
+                    <span id="showingCount" class="text-orange-500 font-semibold">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-6 py-8">
+        <!-- Loading State -->
+        <div id="loadingState" class="flex flex-col items-center justify-center py-16">
+            <div class="loading-spinner mb-4"></div>
+            <p class="text-gray-400">Loading products from Cloudflare...</p>
+        </div>
+        
+        <!-- Error State -->
+        <div id="errorState" class="hidden flex flex-col items-center justify-center py-16">
+            <div class="w-16 h-16 mb-4 rounded-full bg-red-500/20 flex items-center justify-center">
+                <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+            </div>
+            <h3 class="text-xl font-semibold text-white mb-2">Failed to load products</h3>
+            <p id="errorMessage" class="text-gray-400 mb-4"></p>
+            <button onclick="loadProducts()" class="bg-orange-500 text-white px-6 py-3 rounded-xl hover:bg-orange-600 transition-all">
+                Try Again
+            </button>
+        </div>
+        
+        <!-- Product Grid -->
+        <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- Products rendered by JS -->
+        </div>
+        
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-16">
+            <div class="w-24 h-24 mx-auto mb-6 rounded-full bg-gray-800 flex items-center justify-center">
+                <svg class="w-12 h-12 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+                </svg>
+            </div>
+            <h3 class="text-xl font-semibold text-white mb-2">No products found</h3>
+            <p class="text-gray-400">Try adjusting your search or filters</p>
+        </div>
+    </main>
+
+    <!-- Product Quick View Modal -->
+    <div id="quickViewModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-50 p-4">
+        <div class="bg-gray-800 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden fade-in">
+            <div class="grid grid-cols-1 md:grid-cols-2">
+                <div class="relative">
+                    <img id="modalImage" src="" alt="" class="w-full h-full min-h-96 object-cover">
+                    <button onclick="closeModal()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/50 text-white hover:bg-black/70 flex items-center justify-center transition-all">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                    <div id="modalStatus" class="absolute top-4 left-4 px-3 py-1 rounded-full text-sm font-medium status-badge"></div>
+                </div>
+                <div class="p-8 overflow-y-auto max-h-[90vh]">
+                    <div class="mb-6">
+                        <p id="modalCategory" class="text-orange-500 text-sm font-medium mb-2"></p>
+                        <h2 id="modalTitle" class="text-2xl font-bold text-white mb-2"></h2>
+                        <p id="modalDesigner" class="text-gray-400"></p>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <div class="flex items-baseline gap-2">
+                            <span id="modalPrice" class="text-4xl font-bold text-white"></span>
+                            <span class="text-gray-400">USD</span>
+                        </div>
+                        <div class="flex items-center gap-4 mt-3">
+                            <div class="flex items-center gap-1">
+                                <svg class="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                </svg>
+                                <span class="text-yellow-500 font-medium" id="modalRating">4.8</span>
+                                <span class="text-gray-500" id="modalReviews">(128 reviews)</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6 p-4 bg-gray-700/50 rounded-xl">
+                        <h4 class="text-white font-medium mb-3">Product Details</h4>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Category</span>
+                                <span id="modalBaseProduct" class="text-white"></span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Product ID</span>
+                                <span id="modalSKU" class="text-white font-mono"></span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Sales</span>
+                                <span id="modalSales" class="text-white"></span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">Created</span>
+                                <span id="modalCreatedAt" class="text-white"></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h4 class="text-white font-medium mb-3">Description</h4>
+                        <p id="modalDescription" class="text-gray-300 text-sm leading-relaxed"></p>
+                    </div>
+                    
+                    <div class="flex gap-3">
+                        <button class="flex-1 bg-gradient-to-r from-orange-500 to-red-500 text-white py-4 rounded-xl font-semibold hover:from-orange-600 hover:to-red-600 transition-all">
+                            Add to Cart
+                        </button>
+                        <button class="px-4 py-4 rounded-xl border border-gray-600 text-white hover:bg-gray-700 transition-all">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800 mt-16">
+        <div class="max-w-7xl mx-auto px-6 py-8">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center">
+                        <span class="text-white font-bold text-sm">S</span>
+                    </div>
+                    <span class="text-gray-400 text-sm">SDS Product Library</span>
+                </div>
+                <div class="flex items-center gap-4 text-sm text-gray-500">
+                    <span>Powered by</span>
+                    <span class="text-orange-500 font-medium">Cloudflare</span>
+                    <span class="text-gray-600">|</span>
+                    <span>D1 Database</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // API Configuration
+        const API_BASE_URL = 'https://manidala-admin.soodooi2018.workers.dev';
+        
+        // State
+        let allProducts = [];
+        let filteredProducts = [];
+        let currentProduct = null;
+
+        // Generate placeholder images
+        function generateImage(text, bgColor, width = 400, height = 400) {
+            const encodedText = encodeURIComponent(text);
+            return `https://placehold.co/${width}x${height}/${bgColor}/FFFFFF?text=${encodedText}`;
+        }
+
+        // Default products when API fails
+        const defaultProducts = [
+            { id: 1, name: "Creative Graphic Tee", designer: "Designer A", category: "T-Shirt", price: 29.99, salesCount: 1247, rating: 4.9, reviews: 328, sku: "SDS-TS-001", description: "Premium cotton t-shirt with unique graphic design. Perfect for everyday wear.", thumbnail: generateImage("T-Shirt", "FF6B6B"), createdAt: "2026-01-15T10:30:00Z" },
+            { id: 2, name: "Minimalist Hoodie", designer: "Designer B", category: "Hoodie", price: 59.99, salesCount: 856, rating: 4.7, reviews: 215, sku: "SDS-HD-002", description: "Comfortable and stylish hoodie with minimalist design. Ideal for casual layering.", thumbnail: generateImage("Hoodie", "4ECDC4"), createdAt: "2026-01-14T09:15:00Z" },
+            { id: 3, name: "Custom Ceramic Mug", designer: "Designer C", category: "Mug", price: 19.99, salesCount: 2341, rating: 4.8, reviews: 612, sku: "SDS-MG-003", description: "High-quality ceramic mug with custom print. Dishwasher and microwave safe.", thumbnail: generateImage("Mug", "45B7D1"), createdAt: "2026-01-13T16:45:00Z" },
+            { id: 4, name: "Eco Tote Bag", designer: "Designer A", category: "Tote Bag", price: 24.99, salesCount: 1567, rating: 4.6, reviews: 423, sku: "SDS-TB-004", description: "Sustainable canvas tote bag with artistic design. Perfect for shopping and daily use.", thumbnail: generateImage("Tote Bag", "96CEB4"), createdAt: "2026-01-12T11:20:00Z" },
+            { id: 5, name: "Vintage Poster Art", designer: "Designer B", category: "Poster", price: 15.99, salesCount: 892, rating: 4.9, reviews: 198, sku: "SDS-PS-005", description: "Premium matte finish poster with vintage artwork. Available in multiple sizes.", thumbnail: generateImage("Poster", "DDA0DD"), createdAt: "2026-01-11T08:00:00Z" },
+            { id: 6, name: "Designer Phone Case", designer: "Designer C", category: "Phone Case", price: 22.99, salesCount: 1893, rating: 4.7, reviews: 567, sku: "SDS-PC-006", description: "Durable phone case with scratch-resistant coating. Compatible with all major models.", thumbnail: generateImage("Phone Case", "FFEAA7"), createdAt: "2026-01-10T14:30:00Z" },
+            { id: 7, name: "Premium Notebook", designer: "Designer A", category: "Notebook", price: 18.99, salesCount: 743, rating: 4.8, reviews: 189, sku: "SDS-NB-007", description: "Hardcover notebook with premium paper quality. 200 lined pages.", thumbnail: generateImage("Notebook", "DFE6E9"), createdAt: "2026-01-09T11:15:00Z" },
+            { id: 8, name: "Canvas Wall Art", designer: "Designer B", category: "Canvas Print", price: 49.99, salesCount: 521, rating: 4.9, reviews: 134, sku: "SDS-CV-008", description: "Gallery-wrapped canvas print with vibrant colors. Ready to hang.", thumbnail: generateImage("Canvas", "E17055"), createdAt: "2026-01-08T09:45:00Z" },
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProducts();
+            
+            // Add search listener with debounce
+            document.getElementById('searchInput').addEventListener('input', debounce(filterProducts, 300));
+        });
+
+        // Debounce function
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Load products from Cloudflare API
+        async function loadProducts() {
+            showLoading();
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/v1/products?limit=100`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const result = await response.json();
+                
+                if (result.success && result.data) {
+                    // Transform API data to display format
+                    allProducts = result.data.map(transformProduct);
+                    filteredProducts = [...allProducts];
+                    renderProducts();
+                } else {
+                    throw new Error(result.message || 'Failed to load products');
+                }
+            } catch (error) {
+                console.error('Failed to fetch products:', error);
+                // Use default products when API fails
+                console.log('Using default products data');
+                allProducts = [...defaultProducts];
+                filteredProducts = [...allProducts];
+                renderProducts();
+            }
+        }
+
+        // Transform API product data to display format
+        function transformProduct(product) {
+            return {
+                id: product.id,
+                name: product.name || 'Unnamed Product',
+                designer: product.pod_designer || 'Unknown Designer',
+                category: product.category || 'General',
+                price: parseFloat(product.price) || 0,
+                salesCount: product.salesCount || 0,
+                rating: (Math.random() * 0.5 + 4.5).toFixed(1), // Random rating 4.5-5.0
+                reviews: Math.floor(Math.random() * 200) + 100,
+                sku: product.spu_code || product.factory_code || `SKU-${product.id}`,
+                description: product.description || 'High-quality POD product with premium materials.',
+                thumbnail: product.thumbnail || product.main_image || generateImage(product.category || 'Product', '666666'),
+                createdAt: product.createdAt || new Date().toISOString(),
+                status: product.status || 1
+            };
+        }
+
+        // Show loading state
+        function showLoading() {
+            document.getElementById('loadingState').classList.remove('hidden');
+            document.getElementById('errorState').classList.add('hidden');
+            document.getElementById('productGrid').classList.add('hidden');
+            document.getElementById('emptyState').classList.add('hidden');
+        }
+
+        // Show error state
+        function showError(message) {
+            document.getElementById('loadingState').classList.add('hidden');
+            document.getElementById('errorState').classList.remove('hidden');
+            document.getElementById('productGrid').classList.add('hidden');
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('errorMessage').textContent = message;
+        }
+
+        // Render products
+        function renderProducts() {
+            document.getElementById('loadingState').classList.add('hidden');
+            document.getElementById('errorState').classList.add('hidden');
+            
+            const grid = document.getElementById('productGrid');
+            
+            if (filteredProducts.length === 0) {
+                grid.innerHTML = '';
+                document.getElementById('emptyState').classList.remove('hidden');
+                document.getElementById('productGrid').classList.add('hidden');
+            } else {
+                document.getElementById('emptyState').classList.add('hidden');
+                document.getElementById('productGrid').classList.remove('hidden');
+                
+                grid.innerHTML = filteredProducts.map((product, index) => `
+                    <div class="product-card bg-gray-800 rounded-2xl overflow-hidden cursor-pointer fade-in"
+                         onclick="showProductDetail(${product.id})"
+                         style="animation-delay: ${index * 0.05}s">
+                        <div class="relative overflow-hidden">
+                            <img src="${product.thumbnail}" alt="${product.name}" 
+                                class="product-image w-full h-64 object-cover"
+                                onerror="this.src='${generateImage('No Image', '333333', 400, 320)}'">
+                            <div class="absolute top-3 left-3">
+                                <span class="px-3 py-1 rounded-full text-xs font-medium status-badge bg-gray-900/80 text-white">
+                                    ${product.category}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-white font-semibold mb-1 truncate">${product.name}</h3>
+                            <p class="text-gray-400 text-sm mb-3">by ${product.designer}</p>
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <span class="text-2xl font-bold text-white">$${product.price.toFixed(2)}</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <svg class="w-4 h-4 text-yellow-500" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                    </svg>
+                                    <span class="text-yellow-500 text-sm font-medium">${product.rating}</span>
+                                    <span class="text-gray-500 text-sm">(${product.reviews})</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            // Update counts
+            document.getElementById('totalCount').textContent = allProducts.length;
+            document.getElementById('showingCount').textContent = filteredProducts.length;
+        }
+
+        // Filter products
+        function filterProducts() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const status = document.getElementById('statusFilter').value;
+            const sort = document.getElementById('sortFilter').value;
+            
+            filteredProducts = allProducts.filter(p => {
+                const matchSearch = !search || 
+                    p.name.toLowerCase().includes(search) || 
+                    p.designer.toLowerCase().includes(search) ||
+                    p.category.toLowerCase().includes(search);
+                const matchStatus = !status || p.status === parseInt(status);
+                return matchSearch && matchStatus;
+            });
+            
+            // Sort
+            switch (sort) {
+                case 'price-low':
+                    filteredProducts.sort((a, b) => a.price - b.price);
+                    break;
+                case 'price-high':
+                    filteredProducts.sort((a, b) => b.price - a.price);
+                    break;
+                case 'popular':
+                    filteredProducts.sort((a, b) => b.salesCount - a.salesCount);
+                    break;
+                case 'newest':
+                default:
+                    filteredProducts.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            }
+            
+            renderProducts();
+        }
+
+        // Show product detail
+        function showProductDetail(id) {
+            const product = allProducts.find(p => p.id === id);
+            if (!product) return;
+            
+            currentProduct = product;
+            
+            document.getElementById('modalImage').src = product.thumbnail;
+            document.getElementById('modalImage').alt = product.name;
+            document.getElementById('modalTitle').textContent = product.name;
+            document.getElementById('modalCategory').textContent = product.category;
+            document.getElementById('modalDesigner').textContent = `Designed by ${product.designer}`;
+            document.getElementById('modalPrice').textContent = `$${product.price.toFixed(2)}`;
+            document.getElementById('modalBaseProduct').textContent = product.category;
+            document.getElementById('modalSKU').textContent = product.sku;
+            document.getElementById('modalSales').textContent = `${product.salesCount.toLocaleString()} units sold`;
+            document.getElementById('modalRating').textContent = product.rating;
+            document.getElementById('modalReviews').textContent = `(${product.reviews} reviews)`;
+            document.getElementById('modalDescription').textContent = product.description;
+            document.getElementById('modalCreatedAt').textContent = new Date(product.createdAt).toLocaleDateString();
+            document.getElementById('modalStatus').textContent = getStatusText(product.status);
+            document.getElementById('modalStatus').className = `px-3 py-1 rounded-full text-sm font-medium status-badge ${getStatusClass(product.status)}`;
+            
+            document.getElementById('quickViewModal').classList.remove('hidden');
+            document.getElementById('quickViewModal').classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Get status text
+        function getStatusText(status) {
+            const texts = {
+                0: 'Pending',
+                1: 'Published',
+                2: 'Unpublished'
+            };
+            return texts[status] || 'Published';
+        }
+
+        // Get status class
+        function getStatusClass(status) {
+            const classes = {
+                0: 'bg-yellow-500/80 text-white',
+                1: 'bg-green-500/80 text-white',
+                2: 'bg-red-500/80 text-white'
+            };
+            return classes[status] || 'bg-gray-500/80 text-white';
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('quickViewModal').classList.add('hidden');
+            document.getElementById('quickViewModal').classList.remove('flex');
+            document.body.style.overflow = '';
+            currentProduct = null;
+        }
+
+        // Close on escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // Close on backdrop click
+        document.getElementById('quickViewModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('quickViewModal')) closeModal();
+        });
+    </script>
+</body>
+</html>

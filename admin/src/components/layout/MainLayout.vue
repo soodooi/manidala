@@ -32,6 +32,14 @@
         </router-link>
       </nav>
 
+      <!-- API Status Indicator -->
+      <div class="px-4 py-3 border-t border-slate-200/50">
+        <div class="glass-card p-3 rounded-2xl">
+          <div class="text-xs text-slate-500 mb-2 font-medium">API 连接状态</div>
+          <ApiStatusIndicator />
+        </div>
+      </div>
+
       <!-- User Info -->
       <div class="p-4 border-t border-slate-200/50">
         <div class="glass-card p-4 rounded-2xl">
@@ -84,20 +92,21 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { Icon } from '@/components/common';
+import { Icon, ApiStatusIndicator } from '@/components/common';
 
 const route = useRoute();
 const router = useRouter();
 
 const menuItems = [
   { name: '仪表盘', path: '/', icon: 'home' },
-  { name: '产品库', path: '/products', icon: 'package' },
+  { name: '产品管理', path: '/base-products', icon: 'package' },
   { name: '成品管理', path: '/end-products', icon: 'sparkles' },
   { name: '订单管理', path: '/orders', icon: 'shopping-cart' },
   { name: '客户管理', path: '/customers', icon: 'users' },
   { name: '集合管理', path: '/collections', icon: 'folder-image' },
   { name: '图片管理', path: '/images', icon: 'folder-image' },
   { name: '推荐系统', path: '/recommendations', icon: 'sparkles' },
+  { name: '系统监控', path: '/system-monitor', icon: 'chart-bar' },
   { name: '系统设置', path: '/settings', icon: 'settings' },
 ];
 

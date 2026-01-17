@@ -1,0 +1,33 @@
+# Wrangler configuration for manidala-images worker
+name = "manidala-images"
+main = "manidala-images.js"
+compatibility_date = "2024-01-01"
+
+# R2 Bucket binding
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "manidala-images"
+
+# D1 Database binding
+[[d1_databases]]
+binding = "DB"
+database_name = "manidala-db"
+database_id = "9aa23fdd-5100-413d-94d7-448c709e5abc"
+
+# Vectorize 向量索引
+[[vectorize]]
+binding = "VECTOR_INDEX"
+index_name = "image-embeddings"
+
+# AI binding
+[ai]
+binding = "AI"
+
+# Routes (if using custom domain)
+routes = [
+  { pattern = "images.manidala.com/*", zone_name = "manidala.com" }
+]
+
+# Environment variables (optional)
+[vars]
+ENVIRONMENT = "production"

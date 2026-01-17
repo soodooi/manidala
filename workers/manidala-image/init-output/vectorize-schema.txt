@@ -1,0 +1,15 @@
+
+-- Vectorize Index Configuration
+-- Create index in Cloudflare Dashboard
+
+/*
+Name: manidala-tags
+Dimensions: 512
+Metric: cosine
+
+Metadata schema:
+- name: tag_name (string)
+- name: category (string)  
+- name: tag_type (string)
+- name: normalized_name (string)
+*/

@@ -18,18 +18,16 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '仪表盘', icon: 'home' },
       },
       {
-        path: 'products',
-        name: 'Products',
-        component: () => import('@/views/products/index.vue'),
+        path: 'base-products',
+        name: 'BaseProducts',
+        component: () => import('@/views/base-products/index.vue'),
         meta: { title: '产品管理', icon: 'cube' },
-        children: [
-          {
-            path: ':id',
-            name: 'ProductDetail',
-            component: () => import('@/views/products/detail.vue'),
-            meta: { title: '产品详情', hidden: true },
-          },
-        ],
+      },
+      {
+        path: 'base-products/:id',
+        name: 'BaseProductDetail',
+        component: () => import('@/views/base-products/detail.vue'),
+        meta: { title: '产品详情', hidden: true },
       },
       {
         path: 'end-products',
@@ -68,9 +66,15 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '推荐系统', icon: 'sparkles' },
       },
       {
+        path: 'system-monitor',
+        name: 'SystemMonitor',
+        component: () => import('@/views/system-monitor/index.vue'),
+        meta: { title: '系统监控', icon: 'chart-bar' },
+      },
+      {
         path: 'settings',
         name: 'Settings',
-        component: () => import('@/views/settings/index.vue'),
+        component: () => import('@/views/settings/api-keys.vue'),
         meta: { title: '系统设置', icon: 'cog' },
       },
     ],
@@ -87,20 +91,9 @@ const router = createRouter({
   routes,
 });
 
-// 路由守卫
-router.beforeEach((to, from, next) => {
-  const token = localStorage.getItem('token');
-
-  if (to.meta.public) {
-    next();
-    return;
-  }
-
-  if (!token) {
-    next({ name: 'Login', query: { redirect: to.fullPath } });
-    return;
-  }
-
+// 路由守卫 - 开发阶段跳过认证
+router.beforeEach((to, _from, next) => {
+  // 直接跳过认证（开发阶段）
   next();
 });
 

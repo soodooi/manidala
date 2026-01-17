@@ -1,12 +1,20 @@
-# ManiDala Cloudflare Workers 通用配置模板 无需修改
+# ManiDala Cloudflare Workers Config
 name = "manidala-image"
 main = "src/index.js"
 compatibility_date = "2024-07-04"
 compatibility_flags = ["nodejs_compat"]
 
-# 环境变量
+# Routes (uncomment for custom domain)
+# [[routes]]
+# pattern = "api.manidala.com/*"
+# zone_name = "manidala.com"
+
 [vars]
 WORKER_NAME = "manidala-image"
+
+# AI 绑定 (Cloudflare Workers AI)
+[ai]
+binding = "AI"
 
 # D1数据库绑定
 [[d1_databases]]
@@ -24,7 +32,7 @@ bucket_name = "manidala-images"
 binding = "VECTORIZE"
 index_name = "manidala-image-index"
 
-# AI模型绑定
-[[ai_models]]
-binding = "AI"
-model_name = "@cf/meta/clip-vit-base-patch32"
+# Secrets (使用 wrangler secret put 设置)
+# HF_API_TOKEN - HuggingFace API Token (备用)
+# IMAGGA_API_KEY - Imagga API Key
+# IMAGGA_API_SECRET - Imagga API Secret

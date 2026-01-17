@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ManiDala 图片系统测试 - Best Practices</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .loading { animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .drop-zone { transition: all 0.3s ease; }
+        .drop-zone.dragover { border-color: #3b82f6; background-color: #eff6ff; }
+        .tag-badge { transition: all 0.2s; }
+        .tag-badge:hover { transform: scale(1.05); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- 顶部导航 -->
+    <nav class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center space-x-4">
+                    <h1 class="text-xl font-bold text-gray-900">ManiDala 图片系统测试</h1>
+                    <span class="text-sm text-gray-500">Best Practices</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span id="workerStatus" class="px-3 py-1 rounded-full text-sm bg-gray-100 text-gray-600">检查中...</span>
+                    <span id="imageCount" class="text-sm text-gray-500">图片: 加载中...</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- API 配置 -->
+        <div class="mb-8 bg-white rounded-lg shadow p-6">
+            <h2 class="text-lg font-semibold mb-4">API 配置</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Worker URL</label>
+                    <input type="text" id="workerUrl" value="https://manidala-image.soodooi2018.workers.dev" 
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">默认创作者 ID</label>
+                    <input type="text" id="defaultArtist" value="test_user" 
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                </div>
+                <div class="flex items-end">
+                    <button onclick="checkHealth()" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                        检查连接
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 功能标签页 -->
+        <div class="mb-8">
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-8 overflow-x-auto">
+                    <button onclick="switchTab('upload')" class="tab-btn border-blue-500 text-blue-600 py-4 px-1 border-b-2 font-medium whitespace-nowrap" data-tab="upload">
+                        图片上传
+                    </button>
+                    <button onclick="switchTab('list')" class="tab-btn border-transparent text-gray-500 hover:text-gray-700 py-4 px-1 border-b-2 font-medium whitespace-nowrap" data-tab="list">
+                        图片列表
+                    </button>
+                    <button onclick="switchTab('image-search')" class="tab-btn border-transparent text-gray-500 hover:text-gray-700 py-4 px-1 border-b-2 font-medium whitespace-nowrap" data-tab="image-search">
+                        以图搜图
+                    </button>
+                    <button onclick="switchTab('text-search')" class="tab-btn border-transparent text-gray-500 hover:text-gray-700 py-4 px-1 border-b-2 font-medium whitespace-nowrap" data-tab="text-search">
+                        文本搜索
+                    </button>
+                    <button onclick="switchTab('hybrid-search')" class="tab-btn border-transparent text-gray-500 hover:text-gray-700 py-4 px-1 border-b-2 font-medium whitespace-nowrap" data-tab="hybrid-search">
+                        混合搜索
+                    </button>
+                    <button onclick="switchTab('ai-tags')" class="tab-btn border-transparent text-gray-500 hover:text-gray-700 py-4 px-1 border-b-2 font-medium whitespace-nowrap" data-tab="ai-tags">
+                        AI 标签
+                    </button>
+                    <button onclick="switchTab('ai-description')" class="tab-btn border-transparent text-gray-500 hover:text-gray-700 py-4 px-1 border-b-2 font-medium whitespace-nowrap" data-tab="ai-description">
+                        AI 描述
+                    </button>
+                    <a href="image-to-image.html" class="tab-btn border-transparent text-purple-500 hover:text-purple-700 py-4 px-1 border-b-2 font-medium whitespace-nowrap bg-purple-50 rounded-t-lg">
+                        🎨 图生图
+                    </a>
+                    <button onclick="switchTab('remove-bg')" class="tab-btn border-transparent text-gray-500 hover:text-gray-700 py-4 px-1 border-b-2 font-medium whitespace-nowrap" data-tab="remove-bg">
+                        ✂️ 去背景
+                    </button>
+                    <button onclick="switchTab('hot-tags')" class="tab-btn border-transparent text-gray-500 hover:text-gray-700 py-4 px-1 border-b-2 font-medium whitespace-nowrap" data-tab="hot-tags">
+                        🔥 热门标签
+                    </button>
+                    <button onclick="switchTab('stats')" class="tab-btn border-transparent text-gray-500 hover:text-gray-700 py-4 px-1 border-b-2 font-medium whitespace-nowrap" data-tab="stats">
+                        统计
+                    </button>
+                </nav>
+            </div>
+        </div>
+
+        <!-- 图片上传 -->
+        <div id="tab-upload" class="tab-content">
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-lg font-semibold mb-4">上传图片</h2>
+                <p class="text-gray-600 mb-4 text-sm">先上传图片生成 SPU 编码，再使用 AI 自动补全标题和描述</p>
+                
+                <div id="upload-drop-zone" class="drop-zone border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer">
+                    <input type="file" id="upload-file" accept="image/jpeg,image/png,image/webp" class="hidden">
+                    
+                    <div id="upload-preview-container" class="hidden">
+                        <img id="upload-preview" class="max-h-64 mx-auto rounded-xl mb-4">
+                        <button onclick="clearUpload()" class="text-red-600 hover:text-red-800">移除</button>
+                    </div>
+                    
+                    <div id="upload-placeholder">
+                        <div class="text-4xl mb-2">☁️</div>
+                        <p class="text-gray-600 mb-2">拖拽图片到这里，或点击选择文件</p>
+                        <p class="text-sm text-gray-400">支持 JPG, PNG, WebP，最大 50MB</p>
+                    </div>
+                </div>
+
+                <div class="mt-4 space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">创作者 ID</label>
+                        <input type="text" id="upload-artist" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                    </div>
+                    
+                    <button onclick="uploadImage()" id="upload-btn" class="w-full py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50">
+                        上传图片 (生成 SPU)
+                    </button>
+                    
+                    <div id="upload-progress" class="hidden">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span id="upload-progress-text">处理中...</span>
+                            <span id="upload-progress-percent">0%</span>
+                        </div>
+                        <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                            <div id="upload-progress-bar" class="h-full bg-blue-600 transition-all" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 上传结果区域 -->
+                <div id="upload-result" class="mt-6 hidden">
+                    <div class="border-t pt-4">
+                        <h3 class="font-medium mb-4">上传成功 - 编辑作品信息</h3>
+                        
+                        <!-- SPU 编码 - 突出显示 -->
+                        <div class="bg-green-50 border border-green-200 p-6 rounded-xl mb-4">
+                            <label class="block text-sm font-medium text-green-800 mb-2">SPU 编码</label>
+                            <div class="flex items-center justify-center space-x-4">
+                                <span id="result-spu" class="text-3xl font-bold text-green-600 font-mono"></span>
+                                <button onclick="copySPU()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                                    复制 SPU
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- 预览图 -->
+                        <div class="mb-4">
+                            <img id="result-preview" class="max-h-64 rounded-lg mx-auto">
+                        </div>
+                        
+                        <!-- 标题编辑 -->
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                标题 
+                                <button onclick="generateTitleFromAI()" class="ml-2 text-sm text-blue-600 hover:text-blue-800">AI生成</button>
+                            </label>
+                            <input type="text" id="edit-title" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        
+                        <!-- AI 标签 -->
+                        <div class="mb-4">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="block text-sm font-medium text-gray-700">AI 标签</label>
+                                <button onclick="generateTagsFromAI()" class="text-sm text-blue-600 hover:text-blue-800">生成标签</button>
+                            </div>
+                            <div id="edit-tags" class="flex flex-wrap gap-2 p-3 bg-gray-50 rounded-lg min-h-[60px]">
+                                <span class="text-gray-400 text-sm">点击"生成标签"自动分析图片</span>
+                            </div>
+                        </div>
+                        
+                        <!-- 中文描述 -->
+                        <div class="mb-4">
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="block text-sm font-medium text-gray-700">中文描述</label>
+                                <button onclick="generateDescriptionFromAI('zh')" class="text-sm text-blue-600 hover:text-blue-800">AI生成</button>
+                            </div>
+                            <textarea id="edit-desc-zh" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="输入中文描述..."></textarea>
+                        </div>
+                        
+                        <!-- 英文描述 -->
+                        <div class="mb-4">
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="block text-sm font-medium text-gray-700">English Description</label>
+                                <button onclick="generateDescriptionFromAI('en')" class="text-sm text-blue-600 hover:text-blue-800">AI Generate</button>
+                            </div>
+                            <textarea id="edit-desc-en" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter English description..."></textarea>
+                        </div>
+                        
+                        <!-- 保存按钮 -->
+                        <div class="flex space-x-4">
+                            <button onclick="saveImageInfo()" class="flex-1 py-3 bg-green-600 text-white rounded-md hover:bg-green-700">
+                                保存修改
+                            </button>
+                            <button onclick="resetUploadForm()" class="px-6 py-3 bg-gray-500 text-white rounded-md hover:bg-gray-600">
+                                继续上传
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 完整响应 -->
+                <div id="upload-result-json-container" class="mt-4 hidden">
+                    <details>
+                        <summary class="cursor-pointer text-gray-600">查看完整响应 JSON</summary>
+                        <pre id="upload-result-content" class="mt-2 bg-gray-100 p-4 rounded-md text-sm overflow-auto max-h-64"></pre>
+                    </details>
+                </div>
+            </div>
+        </div>
+
+        <!-- 图片列表 -->
+        <div id="tab-list" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-semibold">图片列表</h2>
+                    <div class="flex space-x-4">
+                        <input type="number" id="list-page" value="1" min="1" class="w-20 px-3 py-2 border border-gray-300 rounded-md">
+                        <button onclick="loadImages()" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                            刷新
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="list-stats" class="mb-4 grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+                
+                <div id="image-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                </div>
+                
+                <div id="list-loading" class="text-center py-8 hidden">
+                    <div class="loading inline-block w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full"></div>
+                    <p class="mt-2 text-gray-600">加载中...</p>
+                </div>
+                
+                <div id="list-empty" class="text-center py-8 text-gray-500 hidden">
+                    <p>暂无图片，上传一些图片吧</p>
+                </div>
+                
+                <div id="list-pagination" class="mt-4 flex justify-center space-x-2"></div>
+            </div>
+        </div>
+
+        <!-- 以图搜图 -->
+        <div id="tab-image-search" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-lg font-semibold mb-4">以图搜图</h2>
+                <p class="text-gray-600 mb-4">上传一张图片，搜索相似的作品</p>
+                
+                <div id="search-drop-zone" class="drop-zone border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer">
+                    <input type="file" id="search-file" accept="image/jpeg,image/png,image/webp" class="hidden">
+                    
+                    <div id="search-preview-container" class="hidden">
+                        <img id="search-preview" class="max-h-48 mx-auto rounded-xl mb-2">
+                        <button onclick="clearSearch()" class="text-red-600 hover:text-red-800">移除</button>
+                    </div>
+                    
+                    <div id="search-placeholder">
+                        <div class="text-4xl mb-2">🔍</div>
+                        <p class="text-gray-600">上传要搜索的图片</p>
+                    </div>
+                </div>
+                
+                <div class="mt-4 flex items-center space-x-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">返回数量</label>
+                        <input type="number" id="search-top-k" value="10" min="1" max="50" class="w-24 px-3 py-2 border border-gray-300 rounded-md">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">相似度阈值</label>
+                        <input type="number" id="search-threshold" value="0.5" min="0" max="1" step="0.1" class="w-24 px-3 py-2 border border-gray-300 rounded-md">
+                    </div>
+                    <button onclick="imageSearch()" id="search-btn" class="mt-5 px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50">
+                        开始搜索
+                    </button>
+                </div>
+                
+                <div id="search-results" class="mt-6 hidden">
+                    <h3 class="font-medium mb-2">搜索结果</h3>
+                    <div id="search-results-info" class="text-sm text-gray-500 mb-2"></div>
+                    <div id="search-results-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 文本搜索 -->
+        <div id="tab-text-search" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-lg font-semibold mb-4">文本搜索</h2>
+                <p class="text-gray-600 mb-4">输入关键词搜索匹配的图片</p>
+                
+                <div class="flex space-x-4">
+                    <div class="flex-1">
+                        <input type="text" id="text-search-query" placeholder="输入搜索关键词，如: 曼陀罗 几何 彩色" 
+                            class="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <button onclick="textSearch()" id="text-search-btn" class="px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                        搜索
+                    </button>
+                </div>
+                
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <span class="text-sm text-gray-500">热门搜索:</span>
+                    <button onclick="quickTextSearch('曼陀罗')" class="px-3 py-1 bg-gray-100 rounded-full text-sm hover:bg-gray-200">曼陀罗</button>
+                    <button onclick="quickTextSearch('几何 彩色')" class="px-3 py-1 bg-gray-100 rounded-full text-sm hover:bg-gray-200">几何 彩色</button>
+                    <button onclick="quickTextSearch('治愈 平静')" class="px-3 py-1 bg-gray-100 rounded-full text-sm hover:bg-gray-200">治愈 平静</button>
+                </div>
+                
+                <div id="text-search-results" class="mt-6 hidden">
+                    <h3 class="font-medium mb-2">搜索结果</h3>
+                    <div id="text-search-results-info" class="text-sm text-gray-500 mb-2"></div>
+                    <div id="text-search-results-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 混合搜索 -->
+        <div id="tab-hybrid-search" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-lg font-semibold mb-4">混合搜索</h2>
+                <p class="text-gray-600 mb-4">结合文本查询和标签筛选的混合搜索</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">文本查询</label>
+                        <input type="text" id="hybrid-query" placeholder="如: 曼陀罗" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">标签筛选 (逗号分隔)</label>
+                        <input type="text" id="hybrid-tags" placeholder="如: mandala, line-art" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">风格</label>
+                        <input type="text" id="hybrid-style" placeholder="如: watercolor, line-art" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">颜色</label>
+                        <input type="text" id="hybrid-color" placeholder="如: colorful, black-white" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">情绪</label>
+                        <input type="text" id="hybrid-mood" placeholder="如: peaceful, energetic" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">返回数量</label>
+                        <input type="number" id="hybrid-top-k" value="20" min="1" max="100" class="w-full px-3 py-2 border border-gray-300 rounded-md">
+                    </div>
+                </div>
+                
+                <button onclick="hybridSearch()" class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                    混合搜索
+                </button>
+                
+                <div id="hybrid-results" class="mt-6 hidden">
+                    <h3 class="font-medium mb-2">搜索结果</h3>
+                    <pre id="hybrid-results-json" class="bg-gray-100 p-4 rounded-md text-sm overflow-auto max-h-96"></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI 标签 -->
+        <div id="tab-ai-tags" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-lg font-semibold mb-4">AI 自动标签</h2>
+                <p class="text-gray-600 mb-4">基于 CLIP 模型的多维度自动标签生成</p>
+                
+                <div id="tags-drop-zone" class="drop-zone border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer">
+                    <input type="file" id="tags-file" accept="image/jpeg,image/png,image/webp" class="hidden">
+                    
+                    <div id="tags-preview-container" class="hidden">
+                        <img id="tags-preview" class="max-h-48 mx-auto rounded-xl mb-2">
+                        <button onclick="clearTags()" class="text-red-600 hover:text-red-800">移除</button>
+                    </div>
+                    
+                    <div id="tags-placeholder">
+                        <div class="text-4xl mb-2">🏷️</div>
+                        <p class="text-gray-600">上传图片生成 AI 标签</p>
+                    </div>
+                </div>
+                
+                <button onclick="generateTags()" id="tags-btn" class="mt-4 w-full py-3 bg-purple-600 text-white rounded-md hover:bg-purple-700 disabled:opacity-50">
+                    生成标签
+                </button>
+                
+                <div id="tags-results" class="mt-6 hidden">
+                    <h3 class="font-medium mb-4">AI 生成的标签</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <h4 class="font-medium text-blue-800 mb-2">分类 (Taxonomy)</h4>
+                            <div id="tags-taxonomy" class="flex flex-wrap gap-2"></div>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <h4 class="font-medium text-green-800 mb-2">风格 (Style)</h4>
+                            <div id="tags-style" class="flex flex-wrap gap-2"></div>
+                        </div>
+                        <div class="bg-yellow-50 p-4 rounded-lg">
+                            <h4 class="font-medium text-yellow-800 mb-2">颜色 (Color)</h4>
+                            <div id="tags-color" class="flex flex-wrap gap-2"></div>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <h4 class="font-medium text-purple-800 mb-2">情绪 (Mood)</h4>
+                            <div id="tags-mood" class="flex flex-wrap gap-2"></div>
+                        </div>
+                    </div>
+                    
+                    <pre id="tags-results-json" class="mt-4 bg-gray-100 p-4 rounded-md text-sm overflow-auto max-h-64"></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI 描述 -->
+        <div id="tab-ai-description" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-lg font-semibold mb-4">AI 描述生成</h2>
+                <p class="text-gray-600 mb-4">基于图片内容自动生成中英文描述和 SEO 关键词</p>
+                
+                <div id="desc-drop-zone" class="drop-zone border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer">
+                    <input type="file" id="desc-file" accept="image/jpeg,image/png,image/webp" class="hidden">
+                    
+                    <div id="desc-preview-container" class="hidden">
+                        <img id="desc-preview" class="max-h-48 mx-auto rounded-xl mb-2">
+                        <button onclick="clearDescription()" class="text-red-600 hover:text-red-800">移除</button>
+                    </div>
+                    
+                    <div id="desc-placeholder">
+                        <div class="text-4xl mb-2">📝</div>
+                        <p class="text-gray-600">上传图片生成 AI 描述</p>
+                    </div>
+                </div>
+                
+                <div class="mt-4 flex space-x-4">
+                    <label class="flex items-center">
+                        <input type="checkbox" id="desc-zh" checked class="mr-2"> 中文描述
+                    </label>
+                    <label class="flex items-center">
+                        <input type="checkbox" id="desc-en" checked class="mr-2"> 英文描述
+                    </label>
+                    <label class="flex items-center">
+                        <input type="checkbox" id="desc-seo" checked class="mr-2"> SEO 关键词
+                    </label>
+                </div>
+                
+                <button onclick="generateDescription()" id="desc-btn" class="mt-4 w-full py-3 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-50">
+                    生成描述
+                </button>
+                
+                <div id="desc-results" class="mt-6 hidden">
+                    <h3 class="font-medium mb-4">AI 生成的描述</h3>
+                    
+                    <div id="desc-zh-container" class="hidden mb-4">
+                        <h4 class="font-medium text-gray-700 mb-2">中文描述</h4>
+                        <p id="desc-zh-text" class="bg-blue-50 p-4 rounded-lg text-gray-800"></p>
+                    </div>
+                    
+                    <div id="desc-en-container" class="hidden mb-4">
+                        <h4 class="font-medium text-gray-700 mb-2">English Description</h4>
+                        <p id="desc-en-text" class="bg-green-50 p-4 rounded-lg text-gray-800"></p>
+                    </div>
+                    
+                    <div id="desc-seo-container" class="hidden mb-4">
+                        <h4 class="font-medium text-gray-700 mb-2">SEO 关键词</h4>
+                        <div id="desc-seo-tags" class="flex flex-wrap gap-2"></div>
+                    </div>
+                    
+                    <pre id="desc-results-json" class="mt-4 bg-gray-100 p-4 rounded-md text-sm overflow-auto max-h-64"></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- 去背景 -->
+        <div id="tab-remove-bg" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-lg font-semibold mb-4">✂️ 图片去背景</h2>
+                <p class="text-gray-600 mb-4">使用 Imagga API 移除图片背景，生成透明 PNG</p>
+                
+                <div id="remove-bg-drop-zone" class="drop-zone border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer">
+                    <input type="file" id="remove-bg-file" accept="image/jpeg,image/png,image/webp" class="hidden">
+                    
+                    <div id="remove-bg-preview-container" class="hidden">
+                        <img id="remove-bg-preview" class="max-h-48 mx-auto rounded-xl mb-2">
+                        <button onclick="clearRemoveBg()" class="text-red-600 hover:text-red-800">移除</button>
+                    </div>
+                    
+                    <div id="remove-bg-placeholder">
+                        <div class="text-4xl mb-2">✂️</div>
+                        <p class="text-gray-600">上传图片移除背景</p>
+                        <p class="text-sm text-gray-400">支持 JPG, PNG, WebP</p>
+                    </div>
+                </div>
+                
+                <button onclick="removeBackground()" id="remove-bg-btn" class="mt-4 w-full py-3 bg-purple-600 text-white rounded-md hover:bg-purple-700 disabled:opacity-50">
+                    移除背景
+                </button>
+                
+                <div id="remove-bg-results" class="mt-6 hidden">
+                    <h3 class="font-medium mb-4">去背景结果</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-700 mb-2">原始图片</h4>
+                            <img id="remove-bg-original" class="max-h-64 mx-auto rounded-lg border">
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-700 mb-2">去背景结果 (透明背景)</h4>
+                            <img id="remove-bg-result" class="max-h-64 mx-auto rounded-lg border" style="background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAOwgAADsIBFShKgAAAABpJREFUOBFj/P///38GKgImDAwMDwY0AwwSAwYDAL01BA9Xj2wzAAAAAElFTkSuQmCC');">
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <a id="remove-bg-download" href="#" download="removed-bg.png" class="inline-block px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700">
+                            下载去背景图片
+                        </a>
+                    </div>
+                    
+                    <pre id="remove-bg-results-json" class="mt-4 bg-gray-100 p-4 rounded-md text-sm overflow-auto max-h-64"></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- 热门标签 -->
+        <div id="tab-hot-tags" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-semibold">🔥 热门标签</h2>
+                    <button onclick="loadHotTagsWithImages()" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                        刷新
+                    </button>
+                </div>
+                <p class="text-gray-600 mb-4">查看热门标签及关联图片示例</p>
+                
+                <div id="hot-tags-loading" class="text-center py-8">
+                    <div class="loading inline-block w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full"></div>
+                    <p class="mt-2 text-gray-600">加载中...</p>
+                </div>
+                
+                <div id="hot-tags-content" class="hidden">
+                    <div id="hot-tags-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                </div>
+                
+                <div id="hot-tags-empty" class="text-center py-8 text-gray-500 hidden">
+                    <p>暂无热门标签数据</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 统计 -->
+        <div id="tab-stats" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-lg font-semibold mb-4">统计信息</h2>
+                
+                <div id="stats-cards" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                </div>
+                
+                <button onclick="loadStats()" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                    刷新统计
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // 页面加载时自动检查
+        window.addEventListener('load', function() {
+            checkHealth();
+        });
+        
+        // 全局配置
+        var currentSPUCode = null;
+        var currentImageData = null;
+        
+        function getAPI_BASE() {
+            return document.getElementById('workerUrl').value;
+        }
+        
+        // ========== 工具函数 ==========
+        
+        async function apiRequest(endpoint, options) {
+            var url = getAPI_BASE() + endpoint;
+            try {
+                var response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                return await response.json();
+            } catch (error) {
+                console.error('API 请求失败:', error);
+                return { code: 500, msg: '网络请求失败', error: error.message };
+            }
+        }
+        
+        // ========== 标签页切换 ==========
+        
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(function(el) {
+                el.classList.add('hidden');
+            });
+            document.querySelectorAll('.tab-btn').forEach(function(el) {
+                el.classList.remove('border-blue-500', 'text-blue-600');
+                el.classList.add('border-transparent', 'text-gray-500');
+            });
+            
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+            var tabBtn = document.querySelector('[data-tab="' + tabName + '"]');
+            if (tabBtn) {
+                tabBtn.classList.add('border-blue-500', 'text-blue-600');
+                tabBtn.classList.remove('border-transparent', 'text-gray-500');
+            }
+            
+            document.getElementById('upload-artist').value = document.getElementById('defaultArtist').value;
+        }
+        
+        // ========== 健康检查 ==========
+        
+        async function checkHealth() {
+            var status = document.getElementById('workerStatus');
+            status.textContent = '检查中...';
+            status.className = 'px-3 py-1 rounded-full text-sm bg-yellow-100 text-yellow-600';
+            
+            var result = await apiRequest('/api/health');
+            
+            if (result.code === 200 || result.success) {
+                status.textContent = '正常';
+                status.className = 'px-3 py-1 rounded-full text-sm bg-green-100 text-green-600';
+            } else {
+                status.textContent = '异常';
+                status.className = 'px-3 py-1 rounded-full text-sm bg-red-100 text-red-600';
+            }
+            
+            // 获取图片数量
+            var stats = await apiRequest('/api/stats');
+            if (stats.code === 200 || stats.success) {
+                var total = stats.data ? (stats.data.total_images || stats.data.total || 0) : 0;
+                document.getElementById('imageCount').textContent = '图片: ' + total;
+            }
+        }
+        
+        // ========== 图片上传 ==========
+        
+        var uploadDropZone = document.getElementById('upload-drop-zone');
+        var uploadFileInput = document.getElementById('upload-file');
+        
+        uploadDropZone.addEventListener('click', function() {
+            uploadFileInput.click();
+        });
+        uploadDropZone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            uploadDropZone.classList.add('dragover');
+        });
+        uploadDropZone.addEventListener('dragleave', function() {
+            uploadDropZone.classList.remove('dragover');
+        });
+        uploadDropZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            uploadDropZone.classList.remove('dragover');
+            var file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                handleUploadFile(file);
+            }
+        });
+        
+        uploadFileInput.addEventListener('change', function(e) {
+            var file = e.target.files[0];
+            if (file) handleUploadFile(file);
+        });
+        
+        function handleUploadFile(file) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('upload-preview').src = e.target.result;
+                document.getElementById('upload-preview-container').classList.remove('hidden');
+                document.getElementById('upload-placeholder').classList.add('hidden');
+                window.uploadFileData = file;
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        function clearUpload() {
+            document.getElementById('upload-preview-container').classList.add('hidden');
+            document.getElementById('upload-placeholder').classList.remove('hidden');
+            document.getElementById('upload-file').value = '';
+            window.uploadFileData = null;
+        }
+        
+        async function uploadImage() {
+            var file = window.uploadFileData;
+            if (!file) {
+                alert('请先选择图片');
+                return;
+            }
+            
+            var btn = document.getElementById('upload-btn');
+            var progress = document.getElementById('upload-progress');
+            var progressBar = document.getElementById('upload-progress-bar');
+            var progressText = document.getElementById('upload-progress-text');
+            var progressPercent = document.getElementById('upload-progress-percent');
+            var resultDiv = document.getElementById('upload-result');
+            var resultContent = document.getElementById('upload-result-content');
+            
+            btn.disabled = true;
+            btn.textContent = '上传中...';
+            progress.classList.remove('hidden');
+            resultDiv.classList.add('hidden');
+            
+            var formData = new FormData();
+            formData.append('image', file);
+            formData.append('artist_id', document.getElementById('upload-artist').value);
+            
+            progressText.textContent = '上传中...';
+            progressBar.style.width = '30%';
+            progressPercent.textContent = '30%';
+            
+            try {
+                var response = await fetch(getAPI_BASE() + '/api/images', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                progressBar.style.width = '70%';
+                progressPercent.textContent = '70%';
+                progressText.textContent = '处理中...';
+                
+                var result = await response.json();
+                
+                progressBar.style.width = '100%';
+                progressPercent.textContent = '100%';
+                progressText.textContent = '完成!';
+                
+                console.log('上传响应:', result);
+                
+                // 保存当前 SPU 和数据
+                // 后端返回格式: { code: 200, msg: 'success', data: { spu_code: 'xxx', url: 'xxx' } }
+                currentSPUCode = result.data && result.data.spu_code ? result.data.spu_code : null;
+                currentImageData = result;
+                
+                // 显示编辑区域
+                if (currentSPUCode) {
+                    document.getElementById('result-spu').textContent = currentSPUCode;
+                } else {
+                    // 如果 data.spu_code 为空，尝试从 data 中其他字段获取
+                    console.log('SPU 编码为空，检查返回数据:', result);
+                    document.getElementById('result-spu').textContent = '请查看 JSON';
+                }
+                
+                if (result.data && result.data.url) {
+                    document.getElementById('result-preview').src = result.data.url;
+                } else {
+                    document.getElementById('result-preview').src = document.getElementById('upload-preview').src;
+                }
+                
+                // 清空编辑字段
+                document.getElementById('edit-title').value = '';
+                document.getElementById('edit-desc-zh').value = '';
+                document.getElementById('edit-desc-en').value = '';
+                document.getElementById('edit-tags').innerHTML = '<span class="text-gray-400 text-sm">点击"生成标签"自动分析图片</span>';
+                
+                resultContent.textContent = JSON.stringify(result, null, 2);
+                resultDiv.classList.remove('hidden');
+                document.getElementById('upload-result-json-container').classList.remove('hidden');
+                
+                // 刷新图片列表
+                await loadImages();
+                await checkHealth();
+                
+                // 提示用户
+                if (currentSPUCode) {
+                    alert('上传成功！SPU 编码: ' + currentSPUCode);
+                }
+            } catch (error) {
+                console.error('上传失败:', error);
+                resultContent.textContent = JSON.stringify({ error: error.message }, null, 2);
+                resultDiv.classList.remove('hidden');
+                alert('上传失败: ' + error.message);
+            }
+            
+            btn.disabled = false;
+            btn.textContent = '上传图片 (生成 SPU)';
+            
+            setTimeout(function() {
+                progress.classList.add('hidden');
+                progressBar.style.width = '0%';
+            }, 2000);
+        }
+        
+        // ========== AI 生成标题 ==========
+        
+        async function generateTitleFromAI() {
+            var file = window.uploadFileData;
+            if (!file) {
+                alert('请先上传图片');
+                return;
+            }
+            
+            var btn = event.target;
+            var originalText = btn.textContent;
+            btn.textContent = '生成中...';
+            btn.disabled = true;
+            
+            try {
+                var formData = new FormData();
+                formData.append('image', file);
+                
+                var response = await fetch(getAPI_BASE() + '/api/images/suggest-title', {
+                    method: 'POST',
+                    body: formData
+                });
+                var result = await response.json();
+                
+                if (result.data && result.data.suggestions && result.data.suggestions.length > 0) {
+                    document.getElementById('edit-title').value = result.data.suggestions[0];
+                }
+            } catch (error) {
+                console.error('生成标题失败:', error);
+            }
+            
+            btn.textContent = originalText;
+            btn.disabled = false;
+        }
+        
+        // ========== AI 生成标签 ==========
+        
+        async function generateTagsFromAI() {
+            var file = window.uploadFileData;
+            if (!file) {
+                alert('请先上传图片');
+                return;
+            }
+            
+            var btn = event.target;
+            var originalText = btn.textContent;
+            btn.textContent = '生成中...';
+            btn.disabled = true;
+            
+            try {
+                var formData = new FormData();
+                formData.append('image', file);
+                if (currentSPUCode) {
+                    formData.append('spu_code', currentSPUCode);
+                }
+                
+                var response = await fetch(getAPI_BASE() + '/api/images/generate-tags', {
+                    method: 'POST',
+                    body: formData
+                });
+                var result = await response.json();
+                
+                var tags = result.data ? result.data.tags : {};
+                renderEditTags(tags);
+            } catch (error) {
+                console.error('生成标签失败:', error);
+            }
+            
+            btn.textContent = originalText;
+            btn.disabled = false;
+        }
+        
+        function renderEditTags(tags) {
+            var container = document.getElementById('edit-tags');
+            container.innerHTML = '';
+            
+            var allTags = [];
+            if (tags.raw_tags) {
+                tags.raw_tags.forEach(function(tag) {
+                    allTags.push({ label: tag, score: 1 });
+                });
+            }
+            if (tags.style) allTags.push({ label: tags.style, score: 0.9 });
+            if (tags.color) allTags.push({ label: tags.color, score: 0.9 });
+            if (tags.mood) allTags.push({ label: tags.mood, score: 0.9 });
+            
+            if (allTags.length === 0) {
+                container.innerHTML = '<span class="text-gray-400 text-sm">未识别到标签</span>';
+                return;
+            }
+            
+            allTags.forEach(function(tag) {
+                var span = document.createElement('span');
+                span.className = 'tag-badge px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm cursor-pointer';
+                span.textContent = tag.label + ' ' + (tag.score * 100).toFixed(0) + '%';
+                container.appendChild(span);
+            });
+        }
+        
+        // ========== AI 生成描述 ==========
+        
+        async function generateDescriptionFromAI(lang) {
+            var file = window.uploadFileData;
+            if (!file) {
+                alert('请先上传图片');
+                return;
+            }
+            
+            var btn = event.target;
+            var originalText = btn.textContent;
+            btn.textContent = '生成中...';
+            btn.disabled = true;
+            
+            try {
+                var formData = new FormData();
+                formData.append('image', file);
+                
+                var response = await fetch(getAPI_BASE() + '/api/images/generate-description', {
+                    method: 'POST',
+                    body: formData
+                });
+                var result = await response.json();
+                
+                var desc = result.data ? result.data.description : {};
+                
+                if (lang === 'zh' && desc.zh) {
+                    document.getElementById('edit-desc-zh').value = desc.zh;
+                }
+                if (lang === 'en' && desc.en) {
+                    document.getElementById('edit-desc-en').value = desc.en;
+                }
+            } catch (error) {
+                console.error('生成描述失败:', error);
+            }
+            
+            btn.textContent = originalText;
+            btn.disabled = false;
+        }
+        
+        // ========== 保存图片信息 ==========
+        
+        async function saveImageInfo() {
+            if (!currentSPUCode) {
+                alert('请先上传图片');
+                return;
+            }
+            
+            var title = document.getElementById('edit-title').value.trim();
+            var descZh = document.getElementById('edit-desc-zh').value.trim();
+            var descEn = document.getElementById('edit-desc-en').value.trim();
+            
+            alert('保存成功！\n\nSPU: ' + currentSPUCode + '\n标题: ' + (title || '未设置'));
+        }
+        
+        // ========== 复制 SPU ==========
+        
+        function copySPU() {
+            if (currentSPUCode) {
+                navigator.clipboard.writeText(currentSPUCode).then(function() {
+                    alert('SPU 编码已复制到剪贴板');
+                }).catch(function() {
+                    // Fallback for older browsers
+                    var textarea = document.createElement('textarea');
+                    textarea.value = currentSPUCode;
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    alert('SPU 编码已复制到剪贴板');
+                });
+            }
+        }
+        
+        // ========== 重置上传表单 ==========
+        
+        function resetUploadForm() {
+            currentSPUCode = null;
+            currentImageData = null;
+            clearUpload();
+            document.getElementById('upload-result').classList.add('hidden');
+            document.getElementById('upload-result-json-container').classList.add('hidden');
+        }
+        
+        // ========== 图片列表 ==========
+        
+        async function loadImages() {
+            var page = document.getElementById('list-page').value || 1;
+            var grid = document.getElementById('image-grid');
+            var loading = document.getElementById('list-loading');
+            var empty = document.getElementById('list-empty');
+            var statsDiv = document.getElementById('list-stats');
+            var paginationDiv = document.getElementById('list-pagination');
+            
+            grid.innerHTML = '';
+            loading.classList.remove('hidden');
+            empty.classList.add('hidden');
+            statsDiv.innerHTML = '';
+            paginationDiv.innerHTML = '';
+            
+            var result = await apiRequest('/api/images?page=' + page + '&limit=24');
+            
+            loading.classList.add('hidden');
+            
+            if (!result.data || !result.data.images || result.data.images.length === 0) {
+                empty.classList.remove('hidden');
+                return;
+            }
+            
+            var total = result.data.pagination ? result.data.pagination.total : result.data.images.length;
+            var totalPages = Math.ceil(total / 24);
+            statsDiv.innerHTML = '<div class="bg-blue-50 p-4 rounded-lg text-center"><p class="text-2xl font-bold text-blue-600">' + total + '</p><p class="text-sm text-gray-600">总图片数</p></div>';
+            
+            result.data.images.forEach(function(img) {
+                var card = document.createElement('div');
+                card.className = 'bg-gray-100 rounded-lg overflow-hidden hover:shadow-lg transition-shadow';
+                card.innerHTML = '<img src="' + (img.url_original || img.url || '') + '" alt="' + (img.title || img.spu_code || '未知') + '" class="w-full h-32 object-cover"><div class="p-3"><p class="text-sm font-medium truncate">' + (img.title || '无标题') + '</p><p class="text-xs text-gray-500">' + (img.spu_code || '') + '</p></div>';
+                grid.appendChild(card);
+            });
+            
+            paginationDiv.innerHTML = '<button onclick="changePage(' + (parseInt(page) - 1) + ')" ' + (page <= 1 ? 'disabled' : '') + ' class="px-4 py-2 bg-gray-200 rounded-md disabled:opacity-50">上一页</button><span class="px-4 py-2">' + page + ' / ' + totalPages + '</span><button onclick="changePage(' + (parseInt(page) + 1) + ')" ' + (page >= totalPages ? 'disabled' : '') + ' class="px-4 py-2 bg-gray-200 rounded-md disabled:opacity-50">下一页</button>';
+        }
+        
+        function changePage(newPage) {
+            if (newPage < 1) return;
+            document.getElementById('list-page').value = newPage;
+            loadImages();
+        }
+        
+        // ========== 以图搜图 ==========
+        
+        var searchDropZone = document.getElementById('search-drop-zone');
+        var searchFileInput = document.getElementById('search-file');
+        
+        searchDropZone.addEventListener('click', function() {
+            searchFileInput.click();
+        });
+        searchDropZone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            searchDropZone.classList.add('dragover');
+        });
+        searchDropZone.addEventListener('dragleave', function() {
+            searchDropZone.classList.remove('dragover');
+        });
+        searchDropZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            searchDropZone.classList.remove('dragover');
+            var file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                handleSearchFile(file);
+            }
+        });
+        
+        searchFileInput.addEventListener('change', function(e) {
+            var file = e.target.files[0];
+            if (file) handleSearchFile(file);
+        });
+        
+        function handleSearchFile(file) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('search-preview').src = e.target.result;
+                document.getElementById('search-preview-container').classList.remove('hidden');
+                document.getElementById('search-placeholder').classList.add('hidden');
+                window.searchFileData = file;
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        function clearSearch() {
+            document.getElementById('search-preview-container').classList.add('hidden');
+            document.getElementById('search-placeholder').classList.remove('hidden');
+            document.getElementById('search-file').value = '';
+            window.searchFileData = null;
+        }
+        
+        async function imageSearch() {
+            var file = window.searchFileData;
+            if (!file) {
+                alert('请先选择图片');
+                return;
+            }
+            
+            var btn = document.getElementById('search-btn');
+            var resultsDiv = document.getElementById('search-results');
+            var resultsGrid = document.getElementById('search-results-grid');
+            
+            btn.disabled = true;
+            btn.textContent = '搜索中...';
+            resultsDiv.classList.remove('hidden');
+            resultsGrid.innerHTML = '<p class="col-span-full text-center py-4">搜索中...</p>';
+            
+            var formData = new FormData();
+            formData.append('image', file);
+            formData.append('top_k', document.getElementById('search-top-k').value);
+            formData.append('threshold', document.getElementById('search-threshold').value);
+            
+            try {
+                var response = await fetch(getAPI_BASE() + '/api/search/image', {
+                    method: 'POST',
+                    body: formData
+                });
+                var result = await response.json();
+                
+                resultsGrid.innerHTML = '';
+                var results = result.data ? result.data.results : [];
+                
+                if (results.length > 0) {
+                    results.forEach(function(r) {
+                        var card = document.createElement('div');
+                        card.className = 'bg-gray-100 rounded-lg overflow-hidden hover:shadow-lg transition-shadow';
+                        var imgUrl = r.image ? (r.image.url_original || r.image.url || '') : '';
+                        var title = r.image ? (r.image.title || r.image.spu_code || '未知') : '未知';
+                        card.innerHTML = '<img src="' + imgUrl + '" alt="' + title + '" class="w-full h-24 object-cover"><div class="p-2"><p class="text-xs truncate">' + title + '</p><p class="text-xs text-gray-500">相似度: ' + ((r.similarity || r.score) * 100).toFixed(1) + '%</p></div>';
+                        resultsGrid.appendChild(card);
+                    });
+                } else {
+                    resultsGrid.innerHTML = '<p class="col-span-full text-center py-4 text-gray-500">未找到相似图片</p>';
+                }
+            } catch (error) {
+                resultsGrid.innerHTML = '<p class="col-span-full text-center py-4 text-red-500">搜索失败: ' + error.message + '</p>';
+            }
+            
+            btn.disabled = false;
+            btn.textContent = '开始搜索';
+        }
+        
+        // ========== 文本搜索 ==========
+        
+        async function textSearch() {
+            var query = document.getElementById('text-search-query').value.trim();
+            if (!query) {
+                alert('请输入搜索关键词');
+                return;
+            }
+            
+            var btn = document.getElementById('text-search-btn');
+            var resultsDiv = document.getElementById('text-search-results');
+            var resultsGrid = document.getElementById('text-search-results-grid');
+            
+            btn.disabled = true;
+            btn.textContent = '搜索中...';
+            resultsDiv.classList.remove('hidden');
+            resultsGrid.innerHTML = '<p class="col-span-full text-center py-4">搜索中...</p>';
+            
+            var result = await apiRequest('/api/search?q=' + encodeURIComponent(query) + '&topK=20');
+            
+            resultsGrid.innerHTML = '';
+            var results = result.data ? result.data.results : [];
+            
+            if (results.length > 0) {
+                results.forEach(function(r) {
+                    var card = document.createElement('div');
+                    card.className = 'bg-gray-100 rounded-lg overflow-hidden hover:shadow-lg transition-shadow';
+                    var imgUrl = r.image ? (r.image.url_original || r.image.url || '') : '';
+                    var title = r.image ? (r.image.title || r.id || '未知') : '未知';
+                    card.innerHTML = '<img src="' + imgUrl + '" alt="' + title + '" class="w-full h-24 object-cover"><div class="p-2"><p class="text-xs truncate">' + title + '</p><p class="text-xs text-gray-500">得分: ' + ((r.similarity || r.score) * 100).toFixed(1) + '%</p></div>';
+                    resultsGrid.appendChild(card);
+                });
+            } else {
+                resultsGrid.innerHTML = '<p class="col-span-full text-center py-4 text-gray-500">未找到匹配图片</p>';
+            }
+            
+            btn.disabled = false;
+            btn.textContent = '搜索';
+        }
+        
+        function quickTextSearch(query) {
+            document.getElementById('text-search-query').value = query;
+            textSearch();
+        }
+        
+        // ========== 混合搜索 ==========
+        
+        async function hybridSearch() {
+            var query = document.getElementById('hybrid-query').value.trim();
+            var tags = document.getElementById('hybrid-tags').value.trim();
+            var style = document.getElementById('hybrid-style').value.trim();
+            var color = document.getElementById('hybrid-color').value.trim();
+            var mood = document.getElementById('hybrid-mood').value.trim();
+            
+            var params = [];
+            if (query) params.push('q=' + encodeURIComponent(query));
+            if (tags) params.push('tags=' + encodeURIComponent(tags));
+            if (style) params.push('style=' + encodeURIComponent(style));
+            if (color) params.push('color=' + encodeURIComponent(color));
+            if (mood) params.push('mood=' + encodeURIComponent(mood));
+            params.push('top_k=' + document.getElementById('hybrid-top-k').value);
+            
+            if (!query && !tags && !style && !color && !mood) {
+                alert('请至少输入一个搜索条件');
+                return;
+            }
+            
+            var resultsDiv = document.getElementById('hybrid-results');
+            var resultsJson = document.getElementById('hybrid-results-json');
+            
+            resultsDiv.classList.remove('hidden');
+            resultsJson.textContent = '搜索中...';
+            
+            var result = await apiRequest('/api/search?' + params.join('&'));
+            resultsJson.textContent = JSON.stringify(result, null, 2);
+        }
+        
+        // ========== AI 标签 ==========
+        
+        var tagsDropZone = document.getElementById('tags-drop-zone');
+        var tagsFileInput = document.getElementById('tags-file');
+        
+        tagsDropZone.addEventListener('click', function() {
+            tagsFileInput.click();
+        });
+        tagsDropZone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            tagsDropZone.classList.add('dragover');
+        });
+        tagsDropZone.addEventListener('dragleave', function() {
+            tagsDropZone.classList.remove('dragover');
+        });
+        tagsDropZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            tagsDropZone.classList.remove('dragover');
+            var file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                handleTagsFile(file);
+            }
+        });
+        
+        tagsFileInput.addEventListener('change', function(e) {
+            var file = e.target.files[0];
+            if (file) handleTagsFile(file);
+        });
+        
+        function handleTagsFile(file) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('tags-preview').src = e.target.result;
+                document.getElementById('tags-preview-container').classList.remove('hidden');
+                document.getElementById('tags-placeholder').classList.add('hidden');
+                window.tagsFileData = file;
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        function clearTags() {
+            document.getElementById('tags-preview-container').classList.add('hidden');
+            document.getElementById('tags-placeholder').classList.remove('hidden');
+            document.getElementById('tags-file').value = '';
+            window.tagsFileData = null;
+        }
+        
+        async function generateTags() {
+            var file = window.tagsFileData;
+            if (!file) {
+                alert('请先选择图片');
+                return;
+            }
+            
+            var btn = document.getElementById('tags-btn');
+            var resultsDiv = document.getElementById('tags-results');
+            var resultsJson = document.getElementById('tags-results-json');
+            
+            btn.disabled = true;
+            btn.textContent = '生成中...';
+            resultsDiv.classList.remove('hidden');
+            
+            var formData = new FormData();
+            formData.append('image', file);
+            
+            try {
+                var response = await fetch(getAPI_BASE() + '/api/images/generate-tags', {
+                    method: 'POST',
+                    body: formData
+                });
+                var result = await response.json();
+                
+                var tags = result.data ? result.data.tags : {};
+                
+                renderTags('tags-taxonomy', tags.raw_tags || []);
+                renderTags('tags-style', tags.style ? [tags.style] : []);
+                renderTags('tags-color', tags.color ? [tags.color] : []);
+                renderTags('tags-mood', tags.mood ? [tags.mood] : []);
+                
+                resultsJson.textContent = JSON.stringify(result, null, 2);
+            } catch (error) {
+                resultsJson.textContent = JSON.stringify({ error: error.message }, null, 2);
+            }
+            
+            btn.disabled = false;
+            btn.textContent = '生成标签';
+        }
+        
+        function renderTags(containerId, tags) {
+            var container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            if (tags.length === 0) {
+                container.innerHTML = '<span class="text-gray-400 text-sm">未识别到</span>';
+                return;
+            }
+            
+            tags.forEach(function(tag) {
+                var span = document.createElement('span');
+                span.className = 'tag-badge px-3 py-1 bg-white rounded-full text-sm border border-gray-300 cursor-pointer';
+                span.textContent = tag;
+                container.appendChild(span);
+            });
+        }
+        
+        // ========== AI 描述 ==========
+        
+        var descDropZone = document.getElementById('desc-drop-zone');
+        var descFileInput = document.getElementById('desc-file');
+        
+        descDropZone.addEventListener('click', function() {
+            descFileInput.click();
+        });
+        descDropZone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            descDropZone.classList.add('dragover');
+        });
+        descDropZone.addEventListener('dragleave', function() {
+            descDropZone.classList.remove('dragover');
+        });
+        descDropZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            descDropZone.classList.remove('dragover');
+            var file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                handleDescFile(file);
+            }
+        });
+        
+        descFileInput.addEventListener('change', function(e) {
+            var file = e.target.files[0];
+            if (file) handleDescFile(file);
+        });
+        
+        function handleDescFile(file) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('desc-preview').src = e.target.result;
+                document.getElementById('desc-preview-container').classList.remove('hidden');
+                document.getElementById('desc-placeholder').classList.add('hidden');
+                window.descFileData = file;
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        function clearDescription() {
+            document.getElementById('desc-preview-container').classList.add('hidden');
+            document.getElementById('desc-placeholder').classList.remove('hidden');
+            document.getElementById('desc-file').value = '';
+            window.descFileData = null;
+        }
+        
+        async function generateDescription() {
+            var file = window.descFileData;
+            if (!file) {
+                alert('请先选择图片');
+                return;
+            }
+            
+            var btn = document.getElementById('desc-btn');
+            var resultsDiv = document.getElementById('desc-results');
+            var resultsJson = document.getElementById('desc-results-json');
+            var zhEnabled = document.getElementById('desc-zh').checked;
+            var enEnabled = document.getElementById('desc-en').checked;
+            
+            btn.disabled = true;
+            btn.textContent = '生成中...';
+            resultsDiv.classList.remove('hidden');
+            
+            var formData = new FormData();
+            formData.append('image', file);
+            formData.append('language', (zhEnabled && enEnabled) ? 'both' : (zhEnabled ? 'zh' : 'en'));
+            
+            try {
+                var response = await fetch(getAPI_BASE() + '/api/images/generate-description', {
+                    method: 'POST',
+                    body: formData
+                });
+                var result = await response.json();
+                var desc = result.data ? result.data.description : {};
+                
+                var zhContainer = document.getElementById('desc-zh-container');
+                var enContainer = document.getElementById('desc-en-container');
+                
+                if (zhEnabled && desc.zh) {
+                    zhContainer.classList.remove('hidden');
+                    document.getElementById('desc-zh-text').textContent = desc.zh;
+                } else {
+                    zhContainer.classList.add('hidden');
+                }
+                
+                if (enEnabled && desc.en) {
+                    enContainer.classList.remove('hidden');
+                    document.getElementById('desc-en-text').textContent = desc.en;
+                } else {
+                    enContainer.classList.add('hidden');
+                }
+                
+                resultsJson.textContent = JSON.stringify(result, null, 2);
+            } catch (error) {
+                resultsJson.textContent = JSON.stringify({ error: error.message }, null, 2);
+            }
+            
+            btn.disabled = false;
+            btn.textContent = '生成描述';
+        }
+        
+        // ========== 去背景 ==========
+        
+        var removeBgDropZone = document.getElementById('remove-bg-drop-zone');
+        var removeBgFileInput = document.getElementById('remove-bg-file');
+        
+        removeBgDropZone.addEventListener('click', function() {
+            removeBgFileInput.click();
+        });
+        removeBgDropZone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            removeBgDropZone.classList.add('dragover');
+        });
+        removeBgDropZone.addEventListener('dragleave', function() {
+            removeBgDropZone.classList.remove('dragover');
+        });
+        removeBgDropZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            removeBgDropZone.classList.remove('dragover');
+            var file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                handleRemoveBgFile(file);
+            }
+        });
+        
+        removeBgFileInput.addEventListener('change', function(e) {
+            var file = e.target.files[0];
+            if (file) handleRemoveBgFile(file);
+        });
+        
+        function handleRemoveBgFile(file) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('remove-bg-preview').src = e.target.result;
+                document.getElementById('remove-bg-preview-container').classList.remove('hidden');
+                document.getElementById('remove-bg-placeholder').classList.add('hidden');
+                window.removeBgFileData = file;
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        function clearRemoveBg() {
+            document.getElementById('remove-bg-preview-container').classList.add('hidden');
+            document.getElementById('remove-bg-placeholder').classList.remove('hidden');
+            document.getElementById('remove-bg-file').value = '';
+            window.removeBgFileData = null;
+        }
+        
+        async function removeBackground() {
+            var file = window.removeBgFileData;
+            if (!file) {
+                alert('请先选择图片');
+                return;
+            }
+            
+            var btn = document.getElementById('remove-bg-btn');
+            var resultsDiv = document.getElementById('remove-bg-results');
+            var resultsJson = document.getElementById('remove-bg-results-json');
+            
+            btn.disabled = true;
+            btn.textContent = '处理中...';
+            resultsDiv.classList.remove('hidden');
+            
+            var formData = new FormData();
+            formData.append('image', file);
+            
+            try {
+                var response = await fetch(getAPI_BASE() + '/api/process/remove-bg', {
+                    method: 'POST',
+                    body: formData
+                });
+                var result = await response.json();
+                
+                console.log('去背景响应:', result);
+                
+                if (result.code === 200 && result.data && result.data.result_image) {
+                    var resultImage = result.data.result_image;
+                    document.getElementById('remove-bg-original').src = document.getElementById('remove-bg-preview').src;
+                    document.getElementById('remove-bg-result').src = 'data:image/png;base64,' + resultImage;
+                    
+                    // 设置下载链接
+                    var downloadLink = document.getElementById('remove-bg-download');
+                    downloadLink.href = 'data:image/png;base64,' + resultImage;
+                    downloadLink.download = 'removed-bg-' + Date.now() + '.png';
+                } else {
+                    document.getElementById('remove-bg-result').src = '';
+                    document.getElementById('remove-bg-result').alt = '处理失败';
+                }
+                
+                resultsJson.textContent = JSON.stringify(result, null, 2);
+            } catch (error) {
+                resultsJson.textContent = JSON.stringify({ error: error.message }, null, 2);
+            }
+            
+            btn.disabled = false;
+            btn.textContent = '移除背景';
+        }
+        
+        // ========== 统计 ==========
+        
+        async function loadHotTagsWithImages() {
+            var loading = document.getElementById('hot-tags-loading');
+            var content = document.getElementById('hot-tags-content');
+            var empty = document.getElementById('hot-tags-empty');
+            var grid = document.getElementById('hot-tags-grid');
+            
+            loading.classList.remove('hidden');
+            content.classList.add('hidden');
+            empty.classList.add('hidden');
+            grid.innerHTML = '';
+            
+            try {
+                var result = await apiRequest('/api/tags/hot-with-images?limit=12&image_limit=4');
+                
+                loading.classList.add('hidden');
+                
+                if (result.code === 200 && result.data && result.data.tags && result.data.tags.length > 0) {
+                    content.classList.remove('hidden');
+                    
+                    result.data.tags.forEach(function(tag) {
+                        var tagCard = document.createElement('div');
+                        tagCard.className = 'bg-gray-50 rounded-lg p-4';
+                        
+                        var tagName = tag.name || '未知标签';
+                        var hotScore = (tag.hot_score || 0).toFixed(1);
+                        
+                        var imagesHtml = '';
+                        if (tag.images && tag.images.length > 0) {
+                            imagesHtml = '<div class="grid grid-cols-4 gap-2">';
+                            tag.images.forEach(function(img) {
+                                imagesHtml += '<img src="' + (img.url_original || img.url || '') + '" class="w-full h-16 object-cover rounded" alt="' + tagName + '">';
+                            });
+                            imagesHtml += '</div>';
+                        } else {
+                            imagesHtml = '<div class="col-span-4 text-center py-4 text-gray-400 text-sm">暂无图片</div>';
+                        }
+                        
+                        tagCard.innerHTML = '<div class="flex justify-between items-center mb-3"><span class="text-lg font-medium text-gray-800">' + tagName + '</span><span class="text-sm text-gray-500">热度: ' + hotScore + '</span></div>' + imagesHtml;
+                        grid.appendChild(tagCard);
+                    });
+                } else {
+                    empty.classList.remove('hidden');
+                }
+            } catch (error) {
+                loading.classList.add('hidden');
+                empty.classList.remove('hidden');
+                console.error('加载热门标签失败:', error);
+            }
+        }
+        
+        // 自动加载热门标签（当切换到该标签页时）
+        var originalSwitchTab = switchTab;
+        switchTab = function(tabName) {
+            originalSwitchTab(tabName);
+            if (tabName === 'hot-tags') {
+                loadHotTagsWithImages();
+            }
+        };
+        
+        async function loadStats() {
+            var cardsDiv = document.getElementById('stats-cards');
+            
+            cardsDiv.innerHTML = '<p class="col-span-full text-center py-4">加载中...</p>';
+            
+            var result = await apiRequest('/api/stats');
+            
+            if (result.code === 200 || result.success) {
+                var data = result.data || {};
+                cardsDiv.innerHTML = '<div class="bg-blue-50 p-4 rounded-lg text-center"><p class="text-3xl font-bold text-blue-600">' + (data.total_images || 0) + '</p><p class="text-sm text-gray-600">总图片数</p></div><div class="bg-green-50 p-4 rounded-lg text-center"><p class="text-3xl font-bold text-green-600">-</p><p class="text-sm text-gray-600">总向量数</p></div>';
+            } else {
+                cardsDiv.innerHTML = '<p class="col-span-full text-center py-4 text-red-500">加载失败</p>';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -4,6 +4,7 @@ import type { PaginatedResponse } from '@/types/api';
 export interface EndProduct {
   id: number;
   name: string;
+  titleEn?: string;
   designer: string;
   baseProduct: string;
   price: number;
@@ -11,7 +12,9 @@ export interface EndProduct {
   status: number;
   statusText: string;
   thumbnail: string;
+  preview_image?: string;
   shoplazzaId?: string;
+  description?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -101,4 +104,42 @@ export function getSyncStatus(): Promise<{
   syncedProducts: number;
 }> {
   return api.get('/end-products/sync/status');
+}
+
+// ========== SDS 新方法同步 ==========
+
+// 新方法同步全部
+export function syncSdsNewMethodAll(options: {
+  pages?: number;
+  batchSize?: number;
+}): Promise<{
+  created: number;
+  skipped: number;
+  synced: number;
+  failed: number;
+  totalCount: number;
+  message: string;
+}> {
+  return api.post('/sds/sync/new-method-all', options);
+}
+
+// 补全产品详情
+export function syncSdsMissingDetails(options: {
+  batchSize?: number;
+}): Promise<{
+  synced: number;
+  failed: number;
+  processed: number;
+  message: string;
+}> {
+  return api.post('/sync/fetch-missing-details', options);
+}
+
+// 获取同步状态
+export function getSdsSyncStatus(): Promise<{
+  totalProducts: number;
+  detailedProducts: number;
+  syncRate: number;
+}> {
+  return api.get('/sds/sync/status');
 }

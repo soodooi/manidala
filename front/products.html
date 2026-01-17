@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ManiDala POD - 产品分类展示</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-main: #f8f9fa; /* LOGO浅灰白背景 */
+      --border-color: #d6d8db; /* 冷灰线条色 */
+      --text-color: #1a1b1f; /* LOGO深灰文字 */
+      --accent-color: #60a5fa; /* LOGO淡柔蓝点缀色 */
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background-color: var(--bg-main); color: var(--text-color); font-family: system-ui, sans-serif; }
+    
+    /* CSS瀑布流布局 */
+    .waterfall-grid {
+      column-count: 1;
+      column-gap: 16px;
+      padding: 0 20px 20px;
+    }
+    @media (min-width: 640px) { .waterfall-grid { column-count: 2; } }
+    @media (min-width: 960px) { .waterfall-grid { column-count: 3; } }
+    @media (min-width: 1280px) { .waterfall-grid { column-count: 4; } }
+    @media (min-width: 1536px) { .waterfall-grid { column-count: 5; } }
+
+    /* 0.2px超细边框方案 */
+    .thin-border, .header, .filter-btn, .pod-item { position: relative; border: none !important; }
+    .thin-border::after, .header::after, .filter-btn::after, .pod-item::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      border: 1px solid var(--border-color);
+      border-radius: inherit;
+      transform: scale(0.2);
+      transform-origin: center center;
+      pointer-events: none;
+    }
+    .thin-border-active::after { border-color: var(--accent-color) !important; }
+    .thin-border-hover:hover::after { border-color: var(--accent-color) !important; }
+
+    /* POD产品卡片 */
+    .pod-item { break-inside: avoid; margin-bottom: 16px; border-radius: 4px; overflow: hidden; transition: all 0.2s ease; }
+    .pod-item:hover { box-shadow: 0 2px 8px rgba(96, 165, 250, 0.12); transform: translateY(-1px); }
+    .pod-item img { width: 100%; display: block; }
+    .pod-info { padding: 10px 12px; }
+    .pod-title { font-size: 14px; font-weight: 500; line-height: 1.4; margin-bottom: 4px; }
+    .pod-price { font-size: 15px; color: var(--accent-color); font-weight: 600; }
+
+    /* 顶部导航 */
+    .header { padding: 16px 20px; border-radius: 0; }
+    .logo { font-size: 20px; font-weight: 700; color: var(--text-color); }
+    .logo span { color: var(--accent-color); }
+
+    /* 筛选栏 */
+    .filter-bar { padding: 16px 20px; position: relative; }
+    .filter-btn {
+      padding: 6px 14px;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-color);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin: 0 4px 4px 0;
+    }
+    .filter-btn.active { background-color: rgba(96, 165, 250, 0.08); color: var(--accent-color); }
+    .filter-btn:hover:not(.active) { &::after { border-color: #b9c4d0 !important; } }
+  </style>
+</head>
+<body>
+  <div class="header thin-border" style="background: #fff;">
+    <div class="logo">ManiDala<span>POD</span></div>
+  </div>
+  
+  <div class="filter-bar thin-border" style="background: #fff; position: relative;">
+    <button class="filter-btn active thin-border thin-border-active" onclick="filterCategory(this, 'all')">全部产品</button>
+    <button class="filter-btn thin-border" onclick="filterCategory(this, 'T-Shirt')">定制T恤</button>
+    <button class="filter-btn thin-border" onclick="filterCategory(this, 'Mug')">马克杯</button>
+    <button class="filter-btn thin-border" onclick="filterCategory(this, 'Poster')">海报/版画</button>
+    <button class="filter-btn thin-border" onclick="filterCategory(this, 'Tote Bag')">帆布周边</button>
+    <button class="filter-btn thin-border" onclick="filterCategory(this, 'Phone Case')">数码配件</button>
+    <button class="filter-btn thin-border" onclick="filterCategory(this, 'Cushion')">家居好物</button>
+  </div>
+
+  <div class="waterfall-grid" id="productGrid">
+    <!-- 产品卡片将由JS动态生成 -->
+  </div>
+
+  <script>
+    // 产品数据
+    const products = [
+      { id: 1, name: '简约印花纯棉T恤', category: 'T-Shirt', price: 18.99, image: 'https://picsum.photos/seed/pod21/500/680' },
+      { id: 2, name: '星空图案马克杯', category: 'Mug', price: 11.99, image: 'https://picsum.photos/seed/pod22/500/520' },
+      { id: 3, name: '抽象艺术装饰海报', category: 'Poster', price: 23.99, image: 'https://picsum.photos/seed/pod23/500/700' },
+      { id: 4, name: '复古印花帆布袋', category: 'Tote Bag', price: 14.99, image: 'https://picsum.photos/seed/pod24/500/460' },
+      { id: 5, name: '油画风手机壳', category: 'Phone Case', price: 15.99, image: 'https://picsum.photos/seed/pod25/500/580' },
+      { id: 6, name: '几何印花抱枕', category: 'Cushion', price: 20.99, image: 'https://picsum.photos/seed/pod26/500/650' },
+      { id: 7, name: '曼陀罗艺术T恤', category: 'T-Shirt', price: 22.99, image: 'https://picsum.photos/seed/pod27/500/620' },
+      { id: 8, name: '渐变色马克杯', category: 'Mug', price: 13.99, image: 'https://picsum.photos/seed/pod28/500/550' },
+      { id: 9, name: '现代装饰版画', category: 'Poster', price: 29.99, image: 'https://picsum.photos/seed/pod29/500/750' },
+      { id: 10, name: '植物印花帆布袋', category: 'Tote Bag', price: 16.99, image: 'https://picsum.photos/seed/pod30/500/480' },
+      { id: 11, name: '渐变手机壳', category: 'Phone Case', price: 17.99, image: 'https://picsum.photos/seed/pod31/500/600' },
+      { id: 12, name: '艺术抱枕套', category: 'Cushion', price: 24.99, image: 'https://picsum.photos/seed/pod32/500/640' }
+    ];
+
+    // 渲染产品
+    function renderProducts(category = 'all') {
+      const grid = document.getElementById('productGrid');
+      const filtered = category === 'all' ? products : products.filter(p => p.category === category);
+      
+      grid.innerHTML = filtered.map(p => `
+        <div class="pod-item thin-border thin-border-hover" style="background: #fff; cursor: pointer;" onclick="alert('产品ID: ${p.id}')">
+          <img src="${p.image}" alt="${p.name}">
+          <div class="pod-info">
+            <div class="pod-title">${p.name}</div>
+            <div class="pod-price">$${p.price}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 筛选分类
+    function filterCategory(btn, category) {
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('active', 'thin-border-active');
+      });
+      btn.classList.add('active', 'thin-border-active');
+      renderProducts(category);
+    }
+
+    // 初始化
+    renderProducts();
+  </script>
+</body>
+</html>
